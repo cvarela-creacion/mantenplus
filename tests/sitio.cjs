@@ -96,31 +96,33 @@ const server = http.createServer((req, res) => {
     await page.click('label.chip:has(input[value="lavadora"])');
     await page.click('[data-issue-chips] label.chip:has(input[value="No centrifuga"])');
     const q1 = await submitQuick();
-    check('Agenda: servicio, equipo y detalle en la dirección', q1 === `${AGENDA}?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga`, q1);
+    check('Agenda: servicio, equipo y detalle en la dirección', q1 === `${AGENDA}?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga&fuente=sitio-web`, q1);
     await page.click('label.chip:has(input[value="refrigerador"])');
     const issues = await page.$$eval('[data-issue-chips] input', (els) => els.map((e) => e.value));
     check('Selector: averías del refrigerador', issues.includes('No enfría'), issues.join(', '));
     const q2 = await submitQuick();
-    check('Agenda: «No estoy seguro» no envía detalle', q2 === `${AGENDA}?servicio=reparacion&equipo=refrigerador`, q2);
+    check('Agenda: «No estoy seguro» no envía detalle', q2 === `${AGENDA}?servicio=reparacion&equipo=refrigerador&fuente=sitio-web`, q2);
     check('Selector: diez equipos, con lavasecadora y microondas', (await page.$$eval('input[name=equipo]', (els) => els.map((e) => e.value).join())) === 'lavadora,secadora,lavasecadora,refrigerador,lavavajillas,horno,microondas,encimera,campana,otro');
     await page.click('label.chip:has(input[value="microondas"])');
     await page.click('[data-issue-chips] label.chip:has(input[value="No calienta"])');
     const q4 = await submitQuick();
-    check('Agenda: reparación de microondas con detalle', q4 === `${AGENDA}?servicio=reparacion&equipo=microondas&detalle=No%20calienta`, q4);
+    check('Agenda: reparación de microondas con detalle', q4 === `${AGENDA}?servicio=reparacion&equipo=microondas&detalle=No%20calienta&fuente=sitio-web`, q4);
     await page.click('label.chip:has(input[value="lavasecadora"])');
     const q5 = await submitQuick();
-    check('Agenda: lavasecadora', q5 === `${AGENDA}?servicio=reparacion&equipo=lavasecadora`, q5);
+    check('Agenda: lavasecadora', q5 === `${AGENDA}?servicio=reparacion&equipo=lavasecadora&fuente=sitio-web`, q5);
     await page.click('label.chip:has(input[value="mantencion"])');
     check('Selector: mantención oculta el paso de avería', await page.isHidden('[data-issues]'));
     await page.click('label.chip:has(input[value="horno"])');
     const q3 = await submitQuick();
-    check('Agenda: mantención de horno', q3 === `${AGENDA}?servicio=mantencion&equipo=horno`, q3);
+    check('Agenda: mantención de horno', q3 === `${AGENDA}?servicio=mantencion&equipo=horno&fuente=sitio-web`, q3);
     await page.click('label.chip:has(input[value="reparacion"])');
     await page.click('label.chip:has(input[value="otro"])');
     check('Selector: «Otro» oculta el paso de avería', await page.isHidden('[data-issues]'));
     const ag = await page.evaluate(() => [...document.querySelectorAll('a')].filter((a) => /Agendar/.test(a.textContent)).map((a) => a.href));
     check('Agenda: todos los botones «Agendar» abren el formulario en línea', ag.length >= 10 && ag.every((h) => h.startsWith('https://mantenplus.onrender.com/agendar/mantenplus')), ag.filter((h) => !h.includes('onrender')).join(' '));
-    check('Agenda: tarjetas de servicio con su equipo', await page.getAttribute('[data-track="servicio_campana"]', 'href') === `${AGENDA}?equipo=campana`);
+    check('Agenda: todos los botones marcan el origen (fuente=sitio-web → «Web · Sitio web»)', ag.every((h) => new URL(h).searchParams.get('fuente') === 'sitio-web'), ag.filter((h) => !h.includes('fuente=sitio-web')).join(' '));
+    check('Agenda: el formulario rápido marca el origen también sin JavaScript', await page.$eval('[data-quick-book] input[name=fuente]', (e) => e.type === 'hidden' && e.value === 'sitio-web'));
+    check('Agenda: tarjetas de servicio con su equipo', await page.getAttribute('[data-track="servicio_campana"]', 'href') === `${AGENDA}?equipo=campana&fuente=sitio-web`);
     // Enlaces de WhatsApp y llamada: número real
     check('WhatsApp: todos los enlaces van al número real y abren en pestaña nueva', await page.evaluate(() => { const l = [...document.querySelectorAll('a[href*="wa.me/"]')]; return l.length >= 8 && l.every((a) => a.href.startsWith('https://wa.me/56935402182?') && a.target === '_blank'); }));
     check('Llamada: todos los enlaces marcan +56 9 3540 2182', await page.evaluate(() => { const l = [...document.querySelectorAll('a[href^="tel:"]')]; return l.length >= 4 && l.every((a) => a.getAttribute('href') === 'tel:+56935402182'); }));
@@ -175,7 +177,7 @@ const server = http.createServer((req, res) => {
       check(`Cobertura: «${q}»`, (await page.getAttribute('[data-checker-result]', 'class')).includes(cls));
     }
     await page.fill('#checker-comuna', 'Vitacura'); await page.click('[data-checker] button');
-    check('Cobertura: comuna cubierta lleva a la agenda en línea', (await page.getAttribute('[data-checker-result] a', 'href')) === AGENDA);
+    check('Cobertura: comuna cubierta lleva a la agenda en línea, con el origen', (await page.getAttribute('[data-checker-result] a', 'href')) === `${AGENDA}?fuente=sitio-web`);
     // Formulario de contacto
     const before = await page.evaluate(() => window.__opened.length);
     await page.click('[data-contact-form] button[type=submit]');
@@ -201,6 +203,8 @@ const server = http.createServer((req, res) => {
     const { page } = await open({ width: 1440, height: 900 }, {}, 'galeria.html');
     const visibles = () => page.evaluate(() => [...document.querySelectorAll('[data-gallery-group]')].filter((g) => !g.hidden).map((g) => g.dataset.galleryGroup).join(','));
     check('Galería completa: tres categorías', (await visibles()) === 'instalacion,reparacion,mantenimiento');
+    const agG = await page.evaluate(() => [...document.querySelectorAll('a')].filter((a) => /Agendar/.test(a.textContent)).map((a) => a.href));
+    check('Galería completa: los botones «Agendar» marcan el origen', agG.length >= 3 && agG.every((h) => h.startsWith('https://mantenplus.onrender.com/agendar/mantenplus?') && new URL(h).searchParams.get('fuente') === 'sitio-web'), agG.join(' '));
     await page.click('[data-gallery-filter="mantenimiento"]');
     check('Galería completa: el filtro muestra solo mantenimiento', (await visibles()) === 'mantenimiento');
     await page.click('[data-gallery-filter="todas"]');

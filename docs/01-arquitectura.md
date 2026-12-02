@@ -37,7 +37,7 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 
 ```
 Visita → Hero (servicio + equipo + avería) → Agenda en línea con los datos ya elegidos
-         https://mantenplus.onrender.com/agendar/mantenplus?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga
+         https://mantenplus.onrender.com/agendar/mantenplus?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga&fuente=sitio-web
 ```
 
 - **Una sola acción principal** en todo el sitio: *Agendar servicio*, que abre la agenda en línea. WhatsApp («Escríbenos»), la llamada y el correo son contacto adicional.
@@ -45,7 +45,8 @@ Visita → Hero (servicio + equipo + avería) → Agenda en línea con los datos
   - `servicio`: `reparacion`, `mantencion` o `instalacion`.
   - `equipo`: `lavadora`, `secadora`, `lavasecadora`, `lavavajillas`, `refrigerador`, `horno`, `encimera`, `campana`, `microondas` u `otro`.
   - `detalle`: la avería elegida (solo en reparaciones; si es «No estoy seguro», no se envía).
-- Las tarjetas de Servicios abren la agenda con su equipo (`?equipo=campana`); los demás botones «Agendar», sin parámetros.
+  - `fuente`: siempre `sitio-web`, en todos los botones «Agendar» del sitio. En MantenPLUS Core la solicitud llega como «Web · Sitio web», para distinguirla de las que llegan desde Instagram, Facebook, Google, WhatsApp o el QR impreso (cada uno con su enlace en Configuración → Recibir solicitudes).
+- Las tarjetas de Servicios abren la agenda con su equipo (`?equipo=campana&fuente=sitio-web`); los demás botones «Agendar», solo con `?fuente=sitio-web`.
 - El **selector** del Hero es un micro-compromiso: el usuario ya «empezó» a agendar y la solicitud llega pre-calificada.
 - Eventos medibles ya implementados (`data-track`): `header_agendar`, `hero_agendar` (con servicio, equipo y detalle), `menu_agendar`, `servicio_<equipo>`, `proceso_agendar`, `charlas_agendar`, `galeria_agendar`, `cobertura_agendar`, `hero_whatsapp`. Se envían a GA4 (`gtag`) y Meta Pixel (`fbq`) si están instalados.
 

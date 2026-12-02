@@ -3,7 +3,8 @@
   const WA_NUMBER = '56935402182'; // WhatsApp Business de MantenPlus (569 + 8 dígitos)
   const WA_READY = /^569\d{8}$/.test(WA_NUMBER);
   const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-  const AGENDA = 'https://mantenplus.onrender.com/agendar/mantenplus'; // formulario de agenda en línea (botones «Agendar»)
+  // Formulario de agenda en línea (botones «Agendar»). ?fuente=sitio-web: en MantenPLUS Core llega como «Web · Sitio web»
+  const AGENDA = 'https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web';
 
   // Modo revisión (idea de la propuesta Codex): mientras el número sea provisorio, en vez de abrir un WhatsApp
   // que fallaría, se muestra el mensaje para revisarlo, copiarlo o mandarlo por correo. Con el número real, abre WhatsApp directo.
@@ -84,7 +85,7 @@
   matchMedia('(min-width: 1181px)').addEventListener('change', (e) => { if (e.matches && !menu.hidden) setMenu(false, { restoreFocus: false }); });
 
   // Agendamiento rápido: servicio (paso 1), equipo (paso 2) y avería opcional (paso 3, solo en reparaciones)
-  // viajan a la agenda en línea como ?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga
+  // viajan a la agenda en línea como ?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga&fuente=sitio-web
   const form = document.querySelector('[data-quick-book]');
   if (form) {
     const issues = form.querySelector('[data-issues]');
@@ -113,6 +114,8 @@
         .map((k) => [k, selected(k)?.value])
         .filter(([, v]) => v)
         .map(([k, v]) => `${k}=${encodeURIComponent(v)}`);
+      const source = form.querySelector('input[name="fuente"]')?.value; // origen: «Web · Sitio web»
+      if (source) params.push(`fuente=${encodeURIComponent(source)}`);
       const url = `${form.action}?${params.join('&')}`;
       track('hero_agendar', { servicio: selected('servicio')?.value, equipo: selected('equipo')?.value, detalle: selected('detalle')?.value || 'sin especificar' });
       window.location.assign(url);

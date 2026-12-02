@@ -83,46 +83,65 @@ const server = http.createServer((req, res) => {
     // WhatsApp real: se intercepta window.open para comprobar el mensaje sin salir de la página
     await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
     const lastOpened = () => page.evaluate(() => window.__opened.at(-1) || '');
-    // Agendamiento rápido: servicio + equipo + avería viajan a la agenda en línea
+    // Portada limpia: sin formulario a la vista y un solo «Agendar», que abre el panel de 3 pasos
     const AGENDA = 'https://mantenplus.onrender.com/agendar/mantenplus';
     await page.route(`${AGENDA}**`, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Agenda</title>' }));
-    const submitQuick = async () => {
+    check('Portada: el formulario no se ve al entrar', await page.isHidden('[data-quick-book]'));
+    const heroAg = await page.$$eval('.hero a', (els) => els.filter((a) => /Agendar/.test(a.textContent)).map((a) => a.getAttribute('href')));
+    check('Portada: un solo botón «Agendar»', heroAg.length === 1, heroAg.join(' '));
+    check('Portada: sin JavaScript, el botón va directo a la agenda con el origen', heroAg[0] === `${AGENDA}?fuente=sitio-web`, heroAg[0]);
+    const sheetOpen = () => page.evaluate(() => document.querySelector('[data-book-sheet]').open);
+    const openSheet = async () => { if (!(await sheetOpen())) await page.click('.hero__cta'); };
+    await openSheet();
+    check('Panel: «Agendar servicio» abre el panel con los 3 pasos', (await sheetOpen()) && await page.isVisible('[data-quick-book]'));
+    await page.keyboard.press('Escape');
+    check('Panel: Escape lo cierra', !(await sheetOpen()));
+    await page.click('.site-header .btn--primary');
+    check('Panel: el «Agendar» de la cabecera también lo abre', await sheetOpen());
+    await page.click('[data-book-close]');
+    check('Panel: el botón × lo cierra', !(await sheetOpen()));
+    // Lo elegido en el panel viaja a la agenda en línea, siempre con fuente=sitio-web («Web · Sitio web» en MantenPLUS Core)
+    const pick = async (servicio, equipo, detalle) => {
+      await openSheet();
+      await page.click(`[data-book-sheet] label.chip:has(input[name=servicio][value="${servicio}"])`);
+      await page.click(`[data-book-sheet] label.chip:has(input[name=equipo][value="${equipo}"])`);
+      if (detalle !== undefined) await page.click(`[data-issue-chips] label.chip:has(input[value="${detalle}"])`);
       await Promise.all([page.waitForURL(`${AGENDA}**`), page.click('[data-quick-book] button[type=submit]')]);
       const url = page.url();
-      await page.goBack(); await page.waitForSelector('[data-quick-book]');
+      await page.goBack(); await page.waitForSelector('.hero__cta');
       await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
       return url;
     };
-    await page.click('label.chip:has(input[value="lavadora"])');
-    await page.click('[data-issue-chips] label.chip:has(input[value="No centrifuga"])');
-    const q1 = await submitQuick();
+    const q1 = await pick('reparacion', 'lavadora', 'No centrifuga');
     check('Agenda: servicio, equipo y detalle en la dirección', q1 === `${AGENDA}?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga&fuente=sitio-web`, q1);
-    await page.click('label.chip:has(input[value="refrigerador"])');
+    await openSheet();
+    await page.click('[data-book-sheet] label.chip:has(input[name=servicio][value="reparacion"])');
+    await page.click('[data-book-sheet] label.chip:has(input[value="refrigerador"])');
     const issues = await page.$$eval('[data-issue-chips] input', (els) => els.map((e) => e.value));
     check('Selector: averías del refrigerador', issues.includes('No enfría'), issues.join(', '));
-    const q2 = await submitQuick();
+    const q2 = await pick('reparacion', 'refrigerador', ''); // «No estoy seguro»
     check('Agenda: «No estoy seguro» no envía detalle', q2 === `${AGENDA}?servicio=reparacion&equipo=refrigerador&fuente=sitio-web`, q2);
     check('Selector: diez equipos, con lavasecadora y microondas', (await page.$$eval('input[name=equipo]', (els) => els.map((e) => e.value).join())) === 'lavadora,secadora,lavasecadora,refrigerador,lavavajillas,horno,microondas,encimera,campana,otro');
-    await page.click('label.chip:has(input[value="microondas"])');
-    await page.click('[data-issue-chips] label.chip:has(input[value="No calienta"])');
-    const q4 = await submitQuick();
+    const q4 = await pick('reparacion', 'microondas', 'No calienta');
     check('Agenda: reparación de microondas con detalle', q4 === `${AGENDA}?servicio=reparacion&equipo=microondas&detalle=No%20calienta&fuente=sitio-web`, q4);
-    await page.click('label.chip:has(input[value="lavasecadora"])');
-    const q5 = await submitQuick();
+    const q5 = await pick('reparacion', 'lavasecadora');
     check('Agenda: lavasecadora', q5 === `${AGENDA}?servicio=reparacion&equipo=lavasecadora&fuente=sitio-web`, q5);
-    await page.click('label.chip:has(input[value="mantencion"])');
+    await openSheet();
+    await page.click('[data-book-sheet] label.chip:has(input[name=servicio][value="mantencion"])');
     check('Selector: mantención oculta el paso de avería', await page.isHidden('[data-issues]'));
-    await page.click('label.chip:has(input[value="horno"])');
-    const q3 = await submitQuick();
+    const q3 = await pick('mantencion', 'horno');
     check('Agenda: mantención de horno', q3 === `${AGENDA}?servicio=mantencion&equipo=horno&fuente=sitio-web`, q3);
-    await page.click('label.chip:has(input[value="reparacion"])');
-    await page.click('label.chip:has(input[value="otro"])');
+    await openSheet();
+    await page.click('[data-book-sheet] label.chip:has(input[name=servicio][value="reparacion"])');
+    await page.click('[data-book-sheet] label.chip:has(input[value="otro"])');
     check('Selector: «Otro» oculta el paso de avería', await page.isHidden('[data-issues]'));
+    await page.click('[data-book-close]');
     const ag = await page.evaluate(() => [...document.querySelectorAll('a')].filter((a) => /Agendar/.test(a.textContent)).map((a) => a.href));
-    check('Agenda: todos los botones «Agendar» abren el formulario en línea', ag.length >= 10 && ag.every((h) => h.startsWith('https://mantenplus.onrender.com/agendar/mantenplus')), ag.filter((h) => !h.includes('onrender')).join(' '));
+    check('Agenda: todos los botones «Agendar» abren el formulario en línea', ag.length >= 4 && ag.every((h) => h.startsWith('https://mantenplus.onrender.com/agendar/mantenplus')), ag.filter((h) => !h.includes('onrender')).join(' '));
     check('Agenda: todos los botones marcan el origen (fuente=sitio-web → «Web · Sitio web»)', ag.every((h) => new URL(h).searchParams.get('fuente') === 'sitio-web'), ag.filter((h) => !h.includes('fuente=sitio-web')).join(' '));
-    check('Agenda: el formulario rápido marca el origen también sin JavaScript', await page.$eval('[data-quick-book] input[name=fuente]', (e) => e.type === 'hidden' && e.value === 'sitio-web'));
-    check('Agenda: tarjetas de servicio con su equipo', await page.getAttribute('[data-track="servicio_campana"]', 'href') === `${AGENDA}?equipo=campana&fuente=sitio-web`);
+    check('Agenda: el formulario del panel marca el origen también sin JavaScript', await page.$eval('[data-quick-book] input[name=fuente]', (e) => e.type === 'hidden' && e.value === 'sitio-web') && await page.$eval('[data-quick-book]', (f) => f.getAttribute('action') === 'https://mantenplus.onrender.com/agendar/mantenplus'));
+    check('Agenda: sin «Agendar» repetidos en Servicios, Cómo trabajamos y Charlas de uso', await page.evaluate(() => ['servicios', 'como-trabajamos', 'charlas-de-uso'].every((id) => !document.querySelector(`#${id} a[href*="onrender.com/agendar"]`))));
+    check('Portada: foto sin logos de terceros (copia propia para la portada)', (await page.getAttribute('.hero-media__img', 'src')) === 'assets/img/portada-cocina-1280.webp');
     // Enlaces de WhatsApp y llamada: número real
     check('WhatsApp: todos los enlaces van al número real y abren en pestaña nueva', await page.evaluate(() => { const l = [...document.querySelectorAll('a[href*="wa.me/"]')]; return l.length >= 8 && l.every((a) => a.href.startsWith('https://wa.me/56935402182?') && a.target === '_blank'); }));
     check('Llamada: todos los enlaces marcan +56 9 3540 2182', await page.evaluate(() => { const l = [...document.querySelectorAll('a[href^="tel:"]')]; return l.length >= 4 && l.every((a) => a.getAttribute('href') === 'tel:+56935402182'); }));
@@ -186,6 +205,23 @@ const server = http.createServer((req, res) => {
     await page.click('[data-contact-form] button[type=submit]');
     const form = decodeURIComponent(await lastOpened());
     check('Contacto: abre WhatsApp con el mensaje completo', form.startsWith('https://wa.me/56935402182?text=') && /soy Ana[\s\S]*horno en Las Condes[\s\S]*Problema: no calienta/.test(form), form);
+    await page.close();
+  }
+
+  // 3b. Portada en celular: el botón se ve al entrar y los botones flotantes no lo tapan
+  for (const [width, height] of [[360, 672], [390, 664]]) {
+    const { page } = await open({ width, height });
+    const r = await page.evaluate(() => {
+      const box = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const cta = box('.hero__cta'); const fabs = [box('.call-fab'), box('.wa-fab')];
+      const hit = fabs.some((f) => !(f.right <= cta.left || f.left >= cta.right || f.bottom <= cta.top || f.top >= cta.bottom));
+      return { visible: cta.bottom <= innerHeight, hit };
+    });
+    check(`${width}×${height}: «Agendar servicio» visible al entrar`, r.visible);
+    check(`${width}×${height}: los botones flotantes no tapan el botón`, !r.hit);
+    await page.click('.hero__cta');
+    const covered = await page.evaluate(() => { const c = document.querySelector('[data-quick-book] button[type=submit]'); c.scrollIntoView({ block: 'center' }); const b = c.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('button') === c; });
+    check(`${width}×${height}: en el panel nada tapa «Continuar a la agenda»`, covered);
     await page.close();
   }
 

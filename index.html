@@ -28,7 +28,7 @@
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Imagen principal de la portada (mejora el LCP) -->
-  <link rel="preload" as="image" href="assets/img/portada-tecnico-lavadora-1440.webp" imagesrcset="assets/img/portada-tecnico-lavadora-720.webp 720w, assets/img/portada-tecnico-lavadora-1440.webp 1440w" imagesizes="(max-width: 860px) calc(100vw - 2rem), 46vw" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/portada-cocina-1280.webp" imagesrcset="assets/img/portada-cocina-640.webp 640w, assets/img/portada-cocina-1280.webp 1280w" imagesizes="(max-width: 860px) 100vw, min(1200px, 100vw - 4rem)" fetchpriority="high">
 
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/main.js" defer></script>
@@ -79,7 +79,7 @@
       </nav>
 
       <div class="site-header__actions">
-        <a class="btn btn--primary btn--sm" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-track="header_agendar">
+        <a class="btn btn--primary btn--sm" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-book-open data-track="header_agendar">
           Agendar
         </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
@@ -104,7 +104,7 @@
         </ul>
       </nav>
       <div class="mobile-menu__footer">
-        <a class="btn btn--primary btn--block" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-track="menu_agendar">Agendar servicio</a>
+        <a class="btn btn--primary btn--block" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-book-open data-track="menu_agendar">Agendar servicio</a>
         <ul class="quick-contact" role="list" aria-label="Contacto directo">
           <li><a class="quick-contact__item quick-contact__item--wa" href="https://wa.me/56935402182?text=Hola%20MantenPlus%2C%20quiero%20agendar%20un%20servicio." data-track="menu_whatsapp"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a></li>
           <li><a class="quick-contact__item" href="tel:+56935402182" data-track="menu_llamar"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Llamar</a></li>
@@ -120,12 +120,21 @@
 
   <main id="contenido">
     <!-- ============================== HERO ============================== -->
+    <!-- Portada limpia: foto real arriba, mensaje breve en una tarjeta blanca y un solo botón.
+         El formulario de 3 pasos vive en el panel «Agendar servicio» (<dialog> más abajo) y solo se abre al hacer clic. -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="container hero__stage">
+        <figure class="hero-media">
+          <picture>
+            <img class="hero-media__img" src="assets/img/portada-cocina-1280.webp"
+                 srcset="assets/img/portada-cocina-640.webp 640w, assets/img/portada-cocina-1280.webp 1280w"
+                 sizes="(max-width: 860px) 100vw, min(1200px, 100vw - 4rem)"
+                 alt="Dos técnicos de MantenPlus, con polera azul marino del uniforme, limpian los filtros de la campana en una cocina amplia y luminosa con isla de mármol"
+                 width="1280" height="960" fetchpriority="high" decoding="async">
+          </picture>
+        </figure>
 
-      <div class="container hero__grid">
-        <!-- Columna de texto + conversión -->
-        <div class="hero__copy">
+        <div class="hero__card">
           <p class="eyebrow">
             <span class="eyebrow__dot" aria-hidden="true"></span>
             Reparación · Mantención · Instalación
@@ -133,11 +142,29 @@
 
           <h1 class="hero__title" id="hero-title">Servicio técnico de <span class="hl">electrodomésticos</span> en Santiago</h1>
 
-          <p class="hero__lead">
-            A domicilio y con diagnóstico transparente: te mostramos la falla y el presupuesto <strong>antes</strong> de reparar.
-            Especialistas en equipos de alta gama, incluidos encastrables y panelables. Cuidamos tus equipos y tu hogar.
-          </p>
+          <p class="hero__lead">A domicilio y con presupuesto antes de reparar. Especialistas en alta gama, encastrables y panelables.</p>
 
+          <!-- Sin JavaScript, el enlace va directo a la agenda (con el origen «Web · Sitio web»); con JavaScript abre el panel -->
+          <a class="btn btn--primary btn--lg hero__cta" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-book-open data-track="hero_abrir_agenda">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+            Agendar servicio
+          </a>
+        </div>
+
+        <ul class="trust" role="list">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Diagnóstico transparente</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Garantía por escrito</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Charla de uso incluida</li>
+        </ul>
+      </div>
+
+      <!-- Panel «Agendar servicio»: los 3 pasos (servicio, equipo y falla) y «Continuar» hacia la agenda en línea.
+           Es HTML del sitio (abre al instante); la agenda de MantenPLUS Core solo se carga al continuar. -->
+      <dialog class="book-sheet" aria-labelledby="book-title" data-book-sheet>
+        <div class="book-sheet__inner">
+          <button class="msg-dialog__close" type="button" aria-label="Cerrar" data-book-close><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <p class="kicker">Agenda en línea</p>
+          <h2 class="book-sheet__title" id="book-title">Agendar servicio</h2>
           <!-- Agendamiento rápido: lo elegido viaja a la agenda en línea como ?servicio=…&equipo=…&detalle=…&fuente=sitio-web
                (sin JavaScript, el envío nativo del formulario manda los mismos campos) -->
           <form class="quick-book" action="https://mantenplus.onrender.com/agendar/mantenplus" method="get" data-quick-book>
@@ -175,66 +202,14 @@
             <!-- Origen de la solicitud: en MantenPLUS Core llega como «Web · Sitio web» -->
             <input type="hidden" name="fuente" value="sitio-web">
 
-            <div class="hero__ctas">
-              <button class="btn btn--primary btn--lg" type="submit" data-track="hero_agendar">
-                <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
-                Agendar servicio
-                <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </button>
-              <a class="btn btn--soft btn--lg" href="#como-trabajamos">Cómo trabajamos</a>
-            </div>
-            <p class="quick-book__note">Agenda en línea y sin compromiso. ¿Prefieres WhatsApp? <a href="https://wa.me/56935402182?text=Hola%20MantenPlus%2C%20quiero%20agendar%20un%20servicio." data-track="hero_whatsapp">Escríbenos</a>.</p>
+            <button class="btn btn--primary btn--lg btn--block quick-book__submit" type="submit" data-track="hero_agendar">
+              Continuar a la agenda
+              <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </button>
+            <p class="quick-book__note">Sigues en nuestra agenda en línea, sin compromiso. ¿Prefieres WhatsApp? <a href="https://wa.me/56935402182?text=Hola%20MantenPlus%2C%20quiero%20agendar%20un%20servicio." data-track="hero_whatsapp">Escríbenos</a>.</p>
           </form>
-
-          <ul class="trust" role="list">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Diagnóstico transparente</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Garantía por escrito</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Charla de uso incluida</li>
-          </ul>
         </div>
-
-        <!-- Columna visual -->
-        <div class="hero__visual">
-          <figure class="hero-photo">
-            <!--
-              FOTO DE PORTADA: técnico revisando una lavadora con la cordillera de fondo (imagen conceptual).
-              Al tener una fotografía propia, reemplazar los archivos y el preload del <head>.
-            -->
-            <picture>
-              <img class="hero-photo__img" src="assets/img/portada-tecnico-lavadora-1440.webp"
-                   srcset="assets/img/portada-tecnico-lavadora-720.webp 720w, assets/img/portada-tecnico-lavadora-1440.webp 1440w"
-                   sizes="(max-width: 860px) calc(100vw - 2rem), 46vw"
-                   alt="Técnico con polo negro y parche «German Engineering» en la manga revisando la puerta de una lavadora, con la cordillera de fondo"
-                   width="1440" height="1082" fetchpriority="high" decoding="async"
-                   onerror="this.closest('picture').remove()">
-            </picture>
-
-            <!-- Respaldo si la imagen no carga -->
-            <div class="hero-photo__placeholder" aria-hidden="true">
-              <svg class="hero-photo__mark" viewBox="0 0 680 380"><use href="#logo-mark"/></svg>
-            </div>
-            <figcaption class="hero-photo__caption">Imagen referencial</figcaption>
-          </figure>
-
-          <!-- Tarjeta flotante de confianza -->
-          <div class="float-card float-card--bottom">
-            <span class="float-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
-            <span>
-              <strong>Técnico identificado</strong>
-              <small>Uniforme corporativo y credencial</small>
-            </span>
-          </div>
-
-          <!-- Sello "German Engineering" (inspirado en el parche de la manga del uniforme) -->
-          <div class="seal" role="img" aria-label="Especialistas en ingeniería alemana">
-            <svg class="seal__ring" viewBox="0 0 120 120" aria-hidden="true">
-              <defs><path id="seal-path" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs>
-              <text><textPath href="#seal-path">GERMAN ENGINEERING · ESPECIALISTAS ·</textPath></text>
-            </svg>
-            <span class="seal__flag" aria-hidden="true"><i></i><i></i><i></i></span>
-          </div>
-        </div>
-      </div>
+      </dialog>
 
       <!-- Franja de marcas (texto, no logotipos: ver nota legal en docs/01-arquitectura.md) -->
       <div class="container">
@@ -262,7 +237,7 @@
           Al subir los archivos a assets/video/, sacar el <video> de su <template> y agregarle
           poster="assets/video/<equipo>-poster.webp". Mientras tanto se muestra el ícono.
         -->
-        <ul class="services" role="list">
+        <ul class="services" role="list" tabindex="0" aria-label="Servicios (deslizable en celular)">
           <li class="service">
             <div class="service__media">
               <svg class="service__icon" aria-hidden="true"><use href="#a-lavadora"/></svg>
@@ -275,10 +250,6 @@
               <h3 class="service__title">Lavadoras y secadoras</h3>
               <p class="service__text">Carga frontal y superior, lavadoras-secadoras y secadoras de condensación o bomba de calor.</p>
               <ul class="service__tags" role="list"><li>No centrifuga</li><li>Pierde agua</li><li>Ruidos al girar</li><li>Código de error</li></ul>
-              <a class="service__link" href="https://mantenplus.onrender.com/agendar/mantenplus?equipo=lavadora&amp;fuente=sitio-web" data-track="servicio_lavadora">
-                Agendar servicio<span class="visually-hidden"> de lavadora o secadora</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </a>
             </div>
           </li>
 
@@ -294,10 +265,6 @@
               <h3 class="service__title">Refrigeradores</h3>
               <p class="service__text">No Frost, side by side, french door y empotrados. Diagnóstico de compresor, sensores y placa electrónica.</p>
               <ul class="service__tags" role="list"><li>No enfría</li><li>Forma hielo</li><li>Ruido del motor</li><li>Gotea agua</li></ul>
-              <a class="service__link" href="https://mantenplus.onrender.com/agendar/mantenplus?equipo=refrigerador&amp;fuente=sitio-web" data-track="servicio_refrigerador">
-                Agendar servicio<span class="visually-hidden"> de refrigerador</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </a>
             </div>
           </li>
 
@@ -313,10 +280,6 @@
               <h3 class="service__title">Lavavajillas</h3>
               <p class="service__text">Libre instalación y panelables. Bombas, aspersores, resistencias y sistemas de secado.</p>
               <ul class="service__tags" role="list"><li>No desagua</li><li>No seca</li><li>Deja residuos</li><li>Fugas</li></ul>
-              <a class="service__link" href="https://mantenplus.onrender.com/agendar/mantenplus?equipo=lavavajillas&amp;fuente=sitio-web" data-track="servicio_lavavajillas">
-                Agendar servicio<span class="visually-hidden"> de lavavajillas</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </a>
             </div>
           </li>
 
@@ -332,10 +295,6 @@
               <h3 class="service__title">Hornos</h3>
               <p class="service__text">Eléctricos, multifunción, a vapor y pirolíticos. Resistencias, termostatos, ventiladores y cierres.</p>
               <ul class="service__tags" role="list"><li>No calienta</li><li>Cocción dispareja</li><li>Ventilador</li><li>Puerta</li></ul>
-              <a class="service__link" href="https://mantenplus.onrender.com/agendar/mantenplus?equipo=horno&amp;fuente=sitio-web" data-track="servicio_horno">
-                Agendar servicio<span class="visually-hidden"> de horno</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </a>
             </div>
           </li>
 
@@ -351,10 +310,6 @@
               <h3 class="service__title">Encimeras</h3>
               <p class="service__text">Inducción, vitrocerámica y gas. Zonas que no encienden, errores de placa y encendido eléctrico.</p>
               <ul class="service__tags" role="list"><li>No enciende</li><li>Código de error</li><li>Se apaga sola</li><li>Chispero</li></ul>
-              <a class="service__link" href="https://mantenplus.onrender.com/agendar/mantenplus?equipo=encimera&amp;fuente=sitio-web" data-track="servicio_encimera">
-                Agendar servicio<span class="visually-hidden"> de encimera</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </a>
             </div>
           </li>
 
@@ -370,10 +325,6 @@
               <h3 class="service__title">Campanas</h3>
               <p class="service__text">Murales, de isla y extractores. Motores, iluminación y limpieza profunda de filtros.</p>
               <ul class="service__tags" role="list"><li>Pierde succión</li><li>Ruido</li><li>Luces</li><li>Grasa acumulada</li></ul>
-              <a class="service__link" href="https://mantenplus.onrender.com/agendar/mantenplus?equipo=campana&amp;fuente=sitio-web" data-track="servicio_campana">
-                Agendar servicio<span class="visually-hidden"> de campana</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </a>
             </div>
           </li>
         </ul>
@@ -705,12 +656,6 @@
           </div>
         </div>
 
-        <div class="story__cta">
-          <a class="btn btn--primary btn--lg" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-track="proceso_agendar">
-            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
-            Agendar servicio
-          </a>
-        </div>
       </div>
     </section>
 
@@ -730,11 +675,6 @@
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Señales de alerta para actuar antes de una falla mayor</li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Consejos para ahorrar agua y energía</li>
           </ul>
-
-          <a class="btn btn--primary btn--lg" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-track="charlas_agendar">
-            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
-            Agendar servicio
-          </a>
         </div>
 
         <!-- Acordeón nativo (<details>): accesible y sin JavaScript. name="tips" deja uno abierto a la vez -->
@@ -1095,6 +1035,13 @@
             <p class="section-lead">Cuéntanos qué le pasa a tu equipo y te respondemos por WhatsApp para coordinar el horario.</p>
 
             <ul class="channels" role="list">
+              <!-- «Agendar» de cierre (opción en revisión): abre el mismo panel de la portada -->
+              <li>
+                <a class="channel channel--book" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-book-open data-track="contacto_agendar">
+                  <span class="channel__icon channel__icon--book" aria-hidden="true"><svg class="icon"><use href="#i-calendar"/></svg></span>
+                  <span><small>Agenda en línea</small><strong>Agendar servicio</strong></span>
+                </a>
+              </li>
               <li>
                 <a class="channel" href="https://wa.me/56935402182?text=Hola%20MantenPlus%2C%20quiero%20agendar%20un%20servicio." data-track="contacto_whatsapp">
                   <span class="channel__icon channel__icon--wa" aria-hidden="true"><svg class="icon"><use href="#i-whatsapp"/></svg></span>

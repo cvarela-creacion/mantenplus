@@ -34,6 +34,8 @@ Segunda entrega del 2 nov: foto nueva en Instalación y panelado, foto nueva en 
 
 Rótulo «Imagen referencial» en las fotos con logos o textos ilegibles: portada, Instalación y panelado, pasos 1, 2 y 4 del proceso, equipo, placa de horno y fuelle de lavadora. En el carrusel del proceso el rótulo va arriba para no tapar detalles de la foto. El comparador mantiene la nota general «Imágenes referenciales del tipo de trabajo que realizamos».
 
+Portada limpia (2 dic 2026): la portada usa `assets/img/portada-cocina-{640,1280}.webp`, una copia de la foto de la campana en la cocina con isla (`galeria/mantencion-campana-isla`) a la que se le retiraron los logos de Bosch de la campana y del horno, para no sugerir que MantenPlus es servicio técnico oficial. La foto de la galería queda intacta. La foto anterior de la portada (técnico con la lavadora) ya no se usa en la página.
+
 Observaciones pendientes para el cliente:
 - En varias fotos el polo lleva un logo «M+» con «Servicio Técnico de Electrodomésticos», distinto del isotipo oficial (casa con refrigerador y lavadora).
 - El medidor de consumo de la foto de instrumentos marca 120 V y tiene un enchufe estadounidense; en Chile la red es de 220 V con enchufes tipo L o C.

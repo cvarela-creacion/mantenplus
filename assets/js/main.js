@@ -84,6 +84,19 @@
   });
   matchMedia('(min-width: 1181px)').addEventListener('change', (e) => { if (e.matches && !menu.hidden) setMenu(false, { restoreFocus: false }); });
 
+  // Panel «Agendar servicio» (portada): los botones con data-book-open lo abren. Sin JavaScript, o en páginas sin
+  // panel (galería), el enlace va directo a la agenda con ?fuente=sitio-web («Web · Sitio web» en MantenPLUS Core)
+  const sheet = document.querySelector('[data-book-sheet]');
+  if (sheet && typeof sheet.showModal === 'function') {
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-book-open]')) return;
+      e.preventDefault();
+      if (!sheet.open) sheet.showModal();
+    });
+    sheet.querySelector('[data-book-close]').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // clic en el fondo oscuro
+  }
+
   // Agendamiento rápido: servicio (paso 1), equipo (paso 2) y avería opcional (paso 3, solo en reparaciones)
   // viajan a la agenda en línea como ?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga&fuente=sitio-web
   const form = document.querySelector('[data-quick-book]');
@@ -269,6 +282,7 @@
         msg.textContent = `¡Sí! Atendemos en ${name}.`;
         link.textContent = 'Agendar servicio';
         link.href = AGENDA;
+        link.dataset.bookOpen = ''; // abre el panel de la portada
       } else if (comuna) {
         out.className = 'checker__result is-maybe';
         msg.textContent = `${name} no está en nuestra zona habitual, pero escríbenos y lo evaluamos.`;

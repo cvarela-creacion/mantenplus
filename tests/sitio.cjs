@@ -32,8 +32,11 @@ const server = http.createServer((req, res) => {
     page.on('pageerror', (e) => problems.push(`JS: ${e.message}`));
     page.on('requestfailed', (r) => problems.push(`fallida: ${r.url()}`));
     page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+    // La web despierta la agenda en línea (MantenPLUS Core en Render) con una petición a /health: se responde aquí
+    const wakes = [];
+    await page.route('https://mantenplus.onrender.com/health', (route) => { wakes.push(route.request()); route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }); });
     await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'networkidle' });
-    return { page, problems };
+    return { page, problems, wakes };
   };
   const scrollAll = (page) => page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
 
@@ -74,6 +77,32 @@ const server = http.createServer((req, res) => {
     check(`${width} px: foco dentro del menú y página inerte`, m.focusIn && m.inert);
     await page.keyboard.press('Escape');
     check(`${width} px: Escape cierra y devuelve el foco`, await page.evaluate(() => document.querySelector('[data-mobile-menu]').hidden && document.activeElement.matches('[data-menu-toggle]')));
+    await page.close();
+  }
+
+  // 2b. Despertar la agenda: al abrir la web se avisa a MantenPLUS Core una sola vez, sin cookies ni la página visitada
+  for (const file of ['index.html', 'galeria.html']) {
+    const { page, problems, wakes } = await open({ width: 390, height: 844 }, {}, file);
+    for (let i = 0; i < 40 && wakes.length === 0; i++) await page.waitForTimeout(100);
+    const h = wakes[0] ? await wakes[0].allHeaders() : {};
+    check(`${file}: al abrir la web se despierta la agenda en línea (/health)`, wakes.length === 1 && wakes[0].method() === 'GET', `${wakes.length} peticiones`);
+    check(`${file}: el aviso no envía cookies ni la página visitada`, wakes.length === 1 && !h.referer && !h.cookie, JSON.stringify({ referer: h.referer, cookie: h.cookie }));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForTimeout(300);
+    check(`${file}: volver a la pestaña antes de 10 minutos no repite el aviso`, wakes.length === 1, `${wakes.length} peticiones`);
+    check(`${file}: sin errores JS ni peticiones fallidas con el aviso`, problems.length === 0, problems.join(' | '));
+    await page.close();
+  }
+
+  {
+    // Opciones del aviso: sin CORS (no lee la respuesta), sin cookies y sin la dirección de la página
+    const page = await browser.newPage();
+    await page.addInitScript(() => { const f = window.fetch; window.__wakeOpts = []; window.fetch = (u, o) => { window.__wakeOpts.push([String(u), o]); return f(u, o); }; });
+    await page.route('https://mantenplus.onrender.com/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
+    await page.goto(`${ORIGIN}/index.html`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.__wakeOpts.length > 0, null, { timeout: 4000 }).catch(() => {});
+    const [u, o] = (await page.evaluate(() => window.__wakeOpts[0])) || [];
+    check('Despertar: petición sin CORS, sin cookies y sin la página visitada', u === 'https://mantenplus.onrender.com/health' && o?.mode === 'no-cors' && o?.credentials === 'omit' && o?.referrerPolicy === 'no-referrer', JSON.stringify([u, o]));
     await page.close();
   }
 

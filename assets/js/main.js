@@ -6,6 +6,19 @@
   // Formulario de agenda en línea (botones «Agendar»). ?fuente=sitio-web: en MantenPLUS Core llega como «Web · Sitio web»
   const AGENDA = 'https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web';
 
+  // Despertar la agenda en línea: con el plan gratuito de Render, MantenPLUS Core se duerme tras 15 minutos sin uso y
+  // tarda cerca de un minuto en despertar. Se le avisa apenas alguien abre la web (y al volver a la pestaña tras 10
+  // minutos), así ya está despierta al tocar «Agendar». Es una petición mínima a /health, sin cookies ni la página
+  // visitada; si falla, no pasa nada.
+  let lastWake = 0;
+  const wakeAgenda = () => {
+    if (Date.now() - lastWake < 10 * 60 * 1000) return;
+    lastWake = Date.now();
+    fetch(new URL('/health', AGENDA), { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
+  };
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 1500)))(wakeAgenda, { timeout: 2000 });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeAgenda(); });
+
   // Modo revisión (idea de la propuesta Codex): mientras el número sea provisorio, en vez de abrir un WhatsApp
   // que fallaría, se muestra el mensaje para revisarlo, copiarlo o mandarlo por correo. Con el número real, abre WhatsApp directo.
   const dialog = document.querySelector('[data-message-dialog]');

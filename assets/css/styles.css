@@ -235,7 +235,7 @@ p { margin: 0; }
 
 /* 6. HERO ------------------------------------------------------------------- */
 /* Portada limpia (inspiración: portadas luminosas de marcas de línea blanca): foto real arriba y una tarjeta
-   blanca que la monta, con el mensaje breve y un solo botón. El formulario vive en el panel «Agendar servicio». */
+   blanca que la monta, con el mensaje breve y un solo botón, que lleva directo a la agenda en línea. */
 .hero { position: relative; padding-block: clamp(1rem, .5rem + 1.5vw, 1.75rem) var(--space-6); background: var(--white); }
 .hero__stage { position: relative; }
 .hero-media {
@@ -283,35 +283,6 @@ p { margin: 0; }
 @keyframes underline { from { transform: scaleX(0); } }
 
 .hero__lead { max-width: 34rem; margin-top: var(--space-4); font-size: var(--fs-lead); line-height: 1.6; color: var(--gray-500); }
-
-/* Agendamiento rápido */
-.quick-book { margin-top: var(--space-5); }
-.quick-book__set { border: 0; margin: 0; padding: 0; min-width: 0; }
-.quick-book__label { padding: 0; margin-bottom: var(--space-3); font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
-.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
-.chip { position: relative; cursor: pointer; }
-.chip input { position: absolute; opacity: 0; pointer-events: none; }
-.chip span {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 .875rem;
-  font-size: .875rem; font-weight: 500; color: var(--gray-700);
-  background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-pill);
-  transition: all .2s var(--ease);
-}
-.chip:hover span { border-color: var(--sky-300); color: var(--sky-700); }
-.chip input:checked + span { color: var(--sky-700); background: var(--sky-50); border-color: var(--sky-500); box-shadow: 0 0 0 1px var(--sky-500) inset; }
-.chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
-
-.quick-book__submit { margin-top: var(--space-6); }
-.quick-book__note { margin-top: var(--space-3); font-size: var(--fs-xs); color: var(--gray-500); }
-.quick-book__note a { color: var(--sky-700); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.quick-book__step {
-  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: .55rem; vertical-align: 1px;
-  border-radius: 50%; font-size: .75rem; font-weight: 700; color: var(--white); background: var(--sky-600);
-}
-.quick-book__optional { font-weight: 400; color: var(--gray-500); }
-.quick-book__set--next { margin-top: var(--space-5); }
-.quick-book__set--issues { margin-top: var(--space-5); animation: tip-in .35s var(--ease); }
-.chips--issues .chip span { min-height: 36px; padding: 0 .9rem; font-size: .8125rem; }
 
 .trust { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--gray-100); }
 .trust li { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--fs-sm); font-weight: 500; color: var(--gray-700); }
@@ -745,23 +716,8 @@ details[open] > summary .acc-plus { transform: rotate(45deg); }
 @media (max-width: 860px) { .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .site-footer__brand { grid-column: 1 / -1; } }
 @media (max-width: 420px) { .site-footer__grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* 6m2. PANEL «AGENDAR SERVICIO» (portada) -------------------------------- */
-/* Escritorio: ventana centrada. Móvil: hoja que sube desde abajo. Al ser modal, queda sobre los botones flotantes. */
-.book-sheet {
-  width: min(600px, calc(100% - 2rem)); max-width: none; max-height: calc(100% - 2rem); max-height: min(calc(100dvh - 2rem), 820px);
-  margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
-  color: var(--ink); background: var(--white); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
-}
-.book-sheet::backdrop { background: rgba(21, 27, 35, .45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-.book-sheet[open] { animation: tip-in .3s var(--ease); }
-.book-sheet__inner { position: relative; padding: clamp(1.5rem, 1rem + 2vw, 2.25rem); }
-.book-sheet .kicker { margin-bottom: var(--space-2); }
-.book-sheet__title { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
-.book-sheet .chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 0; } /* todas las opciones a la vista */
-html:has(dialog[open]) { overflow: hidden; } /* la página no se desplaza detrás del panel */
-@keyframes sheet-up { from { opacity: .4; transform: translateY(48px); } }
-
 /* 6n. DIÁLOGO DE MENSAJE (modo revisión de WhatsApp) ---------------------- */
+html:has(dialog[open]) { overflow: hidden; } /* la página no se desplaza detrás de un diálogo abierto */
 .msg-dialog {
   width: min(560px, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 0; overflow: auto;
   color: var(--gray-700); background: var(--white); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
@@ -927,15 +883,8 @@ html:has(dialog[open]) { overflow: hidden; } /* la página no se desplaza detrá
   .site-header__actions > .btn--primary { display: none; } /* en móvil la acción vive en el botón flotante de WhatsApp */
   .brand__mark { width: 40px; }
   .brand__word { font-size: 1.05rem; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter); scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip { scroll-snap-align: start; flex: none; }
   .trust { flex-direction: column; }
   .story__placeholder span { display: none; }
-  /* Panel: hoja inferior */
-  .book-sheet { width: 100%; max-height: 92vh; max-height: 92dvh; margin: auto 0 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
-  .book-sheet[open] { animation: sheet-up .35s var(--ease); }
-  .book-sheet__inner { padding: 1.5rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom)); }
   .brands__list li { font-size: .9rem; }
 }
 

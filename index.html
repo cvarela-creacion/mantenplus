@@ -79,7 +79,7 @@
       </nav>
 
       <div class="site-header__actions">
-        <a class="btn btn--primary btn--sm" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-book-open data-track="header_agendar">
+        <a class="btn btn--primary btn--sm" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-track="header_agendar">
           Agendar
         </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
@@ -104,7 +104,7 @@
         </ul>
       </nav>
       <div class="mobile-menu__footer">
-        <a class="btn btn--primary btn--block" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-book-open data-track="menu_agendar">Agendar servicio</a>
+        <a class="btn btn--primary btn--block" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-track="menu_agendar">Agendar servicio</a>
         <ul class="quick-contact" role="list" aria-label="Contacto directo">
           <li><a class="quick-contact__item quick-contact__item--wa" href="https://wa.me/56935402182?text=Hola%20MantenPlus%2C%20quiero%20agendar%20un%20servicio." data-track="menu_whatsapp"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a></li>
           <li><a class="quick-contact__item" href="tel:+56935402182" data-track="menu_llamar"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Llamar</a></li>
@@ -120,8 +120,8 @@
 
   <main id="contenido">
     <!-- ============================== HERO ============================== -->
-    <!-- Portada limpia: foto real arriba, mensaje breve en una tarjeta blanca y un solo botón.
-         El formulario de 3 pasos vive en el panel «Agendar servicio» (<dialog> más abajo) y solo se abre al hacer clic. -->
+    <!-- Portada limpia: foto real arriba, mensaje breve en una tarjeta blanca y un solo botón,
+         que lleva directo a la agenda en línea de MantenPLUS Core. -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero__stage">
         <figure class="hero-media">
@@ -144,8 +144,8 @@
 
           <p class="hero__lead">A domicilio y con presupuesto antes de reparar. Especialistas en alta gama, encastrables y panelables.</p>
 
-          <!-- Sin JavaScript, el enlace va directo a la agenda (con el origen «Web · Sitio web»); con JavaScript abre el panel -->
-          <a class="btn btn--primary btn--lg hero__cta" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-book-open data-track="hero_abrir_agenda">
+          <!-- Directo a la agenda en línea, con el origen «Web · Sitio web» -->
+          <a class="btn btn--primary btn--lg hero__cta" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-track="hero_abrir_agenda">
             <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
             Agendar servicio
           </a>
@@ -157,59 +157,6 @@
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Charla de uso incluida</li>
         </ul>
       </div>
-
-      <!-- Panel «Agendar servicio»: los 3 pasos (servicio, equipo y falla) y «Continuar» hacia la agenda en línea.
-           Es HTML del sitio (abre al instante); la agenda de MantenPLUS Core solo se carga al continuar. -->
-      <dialog class="book-sheet" aria-labelledby="book-title" data-book-sheet>
-        <div class="book-sheet__inner">
-          <button class="msg-dialog__close" type="button" aria-label="Cerrar" data-book-close><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
-          <p class="kicker">Agenda en línea</p>
-          <h2 class="book-sheet__title" id="book-title">Agendar servicio</h2>
-          <!-- Agendamiento rápido: lo elegido viaja a la agenda en línea como ?servicio=…&equipo=…&detalle=…&fuente=sitio-web
-               (sin JavaScript, el envío nativo del formulario manda los mismos campos) -->
-          <form class="quick-book" action="https://mantenplus.onrender.com/agendar/mantenplus" method="get" data-quick-book>
-            <fieldset class="quick-book__set">
-              <legend class="quick-book__label"><span class="quick-book__step" aria-hidden="true">1</span>¿Qué necesitas?</legend>
-              <div class="chips">
-                <label class="chip"><input type="radio" name="servicio" value="reparacion" checked><span>Reparación</span></label>
-                <label class="chip"><input type="radio" name="servicio" value="mantencion"><span>Mantención</span></label>
-                <label class="chip"><input type="radio" name="servicio" value="instalacion"><span>Instalación</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="quick-book__set quick-book__set--next">
-              <legend class="quick-book__label"><span class="quick-book__step" aria-hidden="true">2</span>¿Para qué equipo?</legend>
-              <div class="chips">
-                <label class="chip"><input type="radio" name="equipo" value="lavadora" data-averias="No centrifuga|Pierde agua|Ruidos al girar|Código de error" checked><span>Lavadora</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="secadora" data-averias="No seca|No calienta|Hace ruido|Código de error"><span>Secadora</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="lavasecadora" data-averias="No seca|No centrifuga|Pierde agua|Código de error"><span>Lavasecadora</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="refrigerador" data-averias="No enfría|Forma hielo|Ruido del motor|Gotea agua"><span>Refrigerador</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="lavavajillas" data-averias="No desagua|No seca|Deja residuos|Fugas"><span>Lavavajillas</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="horno" data-averias="No calienta|Cocción dispareja|Ventilador|Puerta"><span>Horno</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="microondas" data-averias="No calienta|No enciende|Hace chispas|El plato no gira"><span>Microondas</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="encimera" data-averias="No enciende|Código de error|Se apaga sola|Chispero"><span>Encimera</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="campana" data-averias="Pierde succión|Ruido|Luces|Grasa acumulada"><span>Campana</span></label>
-                <label class="chip"><input type="radio" name="equipo" value="otro"><span>Otro</span></label>
-              </div>
-            </fieldset>
-
-            <!-- Paso 3 opcional, solo en reparaciones (idea de la propuesta Codex): averías típicas del equipo elegido; main.js arma los chips (name="detalle") -->
-            <fieldset class="quick-book__set quick-book__set--issues" data-issues hidden>
-              <legend class="quick-book__label"><span class="quick-book__step" aria-hidden="true">3</span>¿Qué le pasa? <span class="quick-book__optional">(opcional)</span></legend>
-              <div class="chips chips--issues" data-issue-chips></div>
-            </fieldset>
-
-            <!-- Origen de la solicitud: en MantenPLUS Core llega como «Web · Sitio web» -->
-            <input type="hidden" name="fuente" value="sitio-web">
-
-            <button class="btn btn--primary btn--lg btn--block quick-book__submit" type="submit" data-track="hero_agendar">
-              Continuar a la agenda
-              <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </button>
-            <p class="quick-book__note">Sigues en nuestra agenda en línea, sin compromiso. ¿Prefieres WhatsApp? <a href="https://wa.me/56935402182?text=Hola%20MantenPlus%2C%20quiero%20agendar%20un%20servicio." data-track="hero_whatsapp">Escríbenos</a>.</p>
-          </form>
-        </div>
-      </dialog>
 
       <!-- Franja de marcas (texto, no logotipos: ver nota legal en docs/01-arquitectura.md) -->
       <div class="container">
@@ -1037,9 +984,9 @@
             <p class="section-lead">Cuéntanos qué le pasa a tu equipo y te respondemos por WhatsApp para coordinar el horario.</p>
 
             <ul class="channels" role="list">
-              <!-- «Agendar» de cierre (opción en revisión): abre el mismo panel de la portada -->
+              <!-- «Agendar» de cierre (opción en revisión): directo a la agenda en línea -->
               <li>
-                <a class="channel channel--book" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-book-open data-track="contacto_agendar">
+                <a class="channel channel--book" href="https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web" data-track="contacto_agendar">
                   <span class="channel__icon channel__icon--book" aria-hidden="true"><svg class="icon"><use href="#i-calendar"/></svg></span>
                   <span><small>Agenda en línea</small><strong>Agendar servicio</strong></span>
                 </a>

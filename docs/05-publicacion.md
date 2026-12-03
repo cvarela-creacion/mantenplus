@@ -124,7 +124,7 @@ Desde ese momento, `cvarela-creacion.github.io/mantenplus/` y `www.mantenplus.cl
 
 - **Google Search Console:** verificar el dominio (Google entrega un registro TXT que se crea en Cloudflare) y enviar `https://mantenplus.cl/sitemap.xml`.
 - **Google Business Profile:** crear o completar la ficha (alimenta las reseñas y el mapa) y poner su enlace en `[LINK_GOOGLE_RESENAS]`.
-- **Opcional:** GA4 y/o Meta Pixel. El sitio ya envía los eventos de conversión (`hero_agendar`, `servicio_<equipo>`, `cobertura_consulta`, `contacto_formulario`…) si se instalan.
+- **Opcional:** GA4 y/o Meta Pixel. El sitio ya envía los eventos de conversión (`hero_abrir_agenda`, `header_agendar`, `servicio_<equipo>`, `cobertura_consulta`, `contacto_formulario`…) si se instalan.
 
 ## Lista de control antes de anunciar el sitio
 

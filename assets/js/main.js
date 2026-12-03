@@ -84,57 +84,6 @@
   });
   matchMedia('(min-width: 1181px)').addEventListener('change', (e) => { if (e.matches && !menu.hidden) setMenu(false, { restoreFocus: false }); });
 
-  // Panel «Agendar servicio» (portada): los botones con data-book-open lo abren. Sin JavaScript, o en páginas sin
-  // panel (galería), el enlace va directo a la agenda con ?fuente=sitio-web («Web · Sitio web» en MantenPLUS Core)
-  const sheet = document.querySelector('[data-book-sheet]');
-  if (sheet && typeof sheet.showModal === 'function') {
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('[data-book-open]')) return;
-      e.preventDefault();
-      if (!sheet.open) sheet.showModal();
-    });
-    sheet.querySelector('[data-book-close]').addEventListener('click', () => sheet.close());
-    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // clic en el fondo oscuro
-  }
-
-  // Agendamiento rápido: servicio (paso 1), equipo (paso 2) y avería opcional (paso 3, solo en reparaciones)
-  // viajan a la agenda en línea como ?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga&fuente=sitio-web
-  const form = document.querySelector('[data-quick-book]');
-  if (form) {
-    const issues = form.querySelector('[data-issues]');
-    const issueChips = form.querySelector('[data-issue-chips]');
-    const chip = (value, label, checked) => {
-      const wrap = document.createElement('label');
-      wrap.className = 'chip';
-      const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'detalle', value, checked });
-      const span = document.createElement('span');
-      span.textContent = label;
-      wrap.append(input, span);
-      return wrap;
-    };
-    const selected = (name) => form.querySelector(`input[name="${name}"]:checked`);
-    const renderIssues = () => {
-      const averias = selected('servicio')?.value === 'reparacion' && selected('equipo')?.dataset.averias;
-      issues.hidden = !averias;
-      if (averias) issueChips.replaceChildren(chip('', 'No estoy seguro', true), ...averias.split('|').map((a) => chip(a, a, false)));
-      else issueChips.replaceChildren(); // sin avería: «detalle» no viaja
-    };
-    form.addEventListener('change', (e) => { if (e.target.name !== 'detalle') renderIssues(); });
-    renderIssues();
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const params = ['servicio', 'equipo', 'detalle']
-        .map((k) => [k, selected(k)?.value])
-        .filter(([, v]) => v)
-        .map(([k, v]) => `${k}=${encodeURIComponent(v)}`);
-      const source = form.querySelector('input[name="fuente"]')?.value; // origen: «Web · Sitio web»
-      if (source) params.push(`fuente=${encodeURIComponent(source)}`);
-      const url = `${form.action}?${params.join('&')}`;
-      track('hero_agendar', { servicio: selected('servicio')?.value, equipo: selected('equipo')?.value, detalle: selected('detalle')?.value || 'sin especificar' });
-      window.location.assign(url);
-    });
-  }
-
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Micro-videos en bucle: se cargan al acercarse; en escritorio se reproducen al pasar el mouse, en móvil al verse
@@ -282,7 +231,6 @@
         msg.textContent = `¡Sí! Atendemos en ${name}.`;
         link.textContent = 'Agendar servicio';
         link.href = AGENDA;
-        link.dataset.bookOpen = ''; // abre el panel de la portada
       } else if (comuna) {
         out.className = 'checker__result is-maybe';
         msg.textContent = `${name} no está en nuestra zona habitual, pero escríbenos y lo evaluamos.`;

@@ -44,7 +44,7 @@ Pruebas automáticas (opcionales): `npm ci && npm test`.
 
 ## Datos de contacto
 
-- Botones «Agendar»: agenda en línea **https://mantenplus.onrender.com/agendar/mantenplus** (`AGENDAR` en `tools/partes.py`, `AGENDA` en `assets/js/main.js`). Todos llevan `?fuente=sitio-web`, para que en MantenPLUS Core la solicitud llegue como «Web · Sitio web». El formulario de la portada agrega `?servicio=…&equipo=…&detalle=…&fuente=sitio-web` (detalle en `docs/01-arquitectura.md`).
+- Botones «Agendar»: agenda en línea **https://mantenplus.onrender.com/agendar/mantenplus** (`AGENDAR` en `tools/partes.py`, `AGENDA` en `assets/js/main.js`). Todos llevan `?fuente=sitio-web`, para que en MantenPLUS Core la solicitud llegue como «Web · Sitio web». Van directo a la agenda, sin panel previo: la agenda pregunta servicio, equipo y falla una sola vez (detalle en `docs/01-arquitectura.md`).
 - WhatsApp Business y móvil: **+56 9 3540 2182** (`56935402182` en `assets/js/main.js` y en los enlaces `wa.me` y `tel:` de `index.html`, `galeria.html` y `tools/partes.py`).
 - Correo: **contacto@mantenplus.cl** (Zoho Mail).
 - Dominio: **https://mantenplus.cl** (archivo `CNAME`; no borrarlo).

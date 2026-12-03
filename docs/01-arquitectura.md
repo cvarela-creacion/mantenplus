@@ -15,7 +15,7 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 | # | Sección (ancla) | Objetivo | Recurso clave |
 |---|---|---|---|
 | 0 | Header fijo | Navegar sin perder la CTA | Logo con eslogan + 7 enlaces + «Agendar» |
-| 1 | **Hero** | Captar y convertir en 5 segundos | Portada limpia: foto real de una cocina luminosa (`portada-cocina`, sin logos de terceros) y tarjeta blanca con franja de servicios, H1 «Servicio técnico de electrodomésticos en Santiago», una línea de texto y **un solo** botón «Agendar servicio», que abre el panel de 3 pasos |
+| 1 | **Hero** | Captar y convertir en 5 segundos | Portada limpia: foto real de una cocina luminosa (`portada-cocina`, sin logos de terceros) y tarjeta blanca con franja de servicios, H1 «Servicio técnico de electrodomésticos en Santiago», una línea de texto y **un solo** botón «Agendar servicio», que lleva directo a la agenda en línea |
 | 2 | Franja de marcas | Autoridad inmediata | Bosch, Siemens, Miele, Neff, Gaggenau, AEG (en texto) |
 | 3 | `#servicios` | «Reparan lo que tengo» | Tarjetas por equipo con **micro-video en bucle** |
 | 4 | `#instalacion` | **Diferencial**: instalación y panelado | Equipos encastrables y panelables de alta gama |
@@ -36,20 +36,19 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 ## Embudo de conversión
 
 ```
-Visita → Hero («Agendar servicio») → Panel (servicio + equipo + avería) → Agenda en línea con los datos ya elegidos
-         https://mantenplus.onrender.com/agendar/mantenplus?servicio=reparacion&equipo=lavadora&detalle=No%20centrifuga&fuente=sitio-web
+Visita → Hero («Agendar servicio») → Agenda en línea de MantenPLUS Core (servicio, equipo, falla, dirección y contacto)
+         https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web
 ```
 
 - **Una sola acción principal** en todo el sitio: *Agendar servicio*, que abre la agenda en línea. WhatsApp («Escríbenos»), la llamada y el correo son contacto adicional.
-- Parámetros que recibe la agenda:
+- Parámetros que acepta la agenda (el sitio hoy envía solo `fuente`; los demás sirven para enlaces futuros, por ejemplo desde una página de un servicio, y llegan ya marcados):
   - `servicio`: `reparacion`, `mantencion` o `instalacion`.
   - `equipo`: `lavadora`, `secadora`, `lavasecadora`, `lavavajillas`, `refrigerador`, `horno`, `encimera`, `campana`, `microondas` u `otro`.
   - `detalle`: la avería elegida (solo en reparaciones; si es «No estoy seguro», no se envía).
   - `fuente`: siempre `sitio-web`, en todos los botones «Agendar» del sitio. En MantenPLUS Core la solicitud llega como «Web · Sitio web», para distinguirla de las que llegan desde Instagram, Facebook, Google, WhatsApp o el QR impreso (cada uno con su enlace en Configuración → Recibir solicitudes).
-- **Panel «Agendar servicio»** (`<dialog data-book-sheet>` en `index.html`): hoja que sube desde abajo en celular y ventana centrada en escritorio. Lo abren los botones con `data-book-open`: Hero, cabecera, menú, el canal «Agenda en línea» de Contacto y el comprobador de cobertura. Es HTML del sitio: abre al instante y la agenda de MantenPLUS Core solo se carga al tocar «Continuar a la agenda». Sin JavaScript (o en `galeria.html`, que no tiene panel), los mismos enlaces van directo a `…/agendar/mantenplus?fuente=sitio-web`.
+- **Sin panel previo** (3 dic 2026, decisión del dueño): el panel «Agendar servicio» del 2 dic preguntaba servicio, equipo y avería, y la agenda volvía a mostrar esas mismas preguntas. Se quitó para que el cliente responda una sola vez: todos los «Agendar» (Hero, cabecera, menú, Contacto, comprobador de cobertura y galería) van directo a `…/agendar/mantenplus?fuente=sitio-web`.
 - Sin «Agendar» repetidos en Servicios, Cómo trabajamos ni Charlas de uso (2 dic 2026). El de cierre vive en Contacto.
-- El **panel** es un micro-compromiso: el usuario ya «empezó» a agendar y la solicitud llega pre-calificada.
-- Eventos medibles ya implementados (`data-track`): `header_agendar`, `hero_agendar` (con servicio, equipo y detalle), `menu_agendar`, `hero_abrir_agenda` (abre el panel), `contacto_agendar`, `galeria_agendar`, `cobertura_agendar`, `hero_whatsapp`. Se envían a GA4 (`gtag`) y Meta Pixel (`fbq`) si están instalados.
+- Eventos medibles ya implementados (`data-track`): `header_agendar`, `menu_agendar`, `hero_abrir_agenda` (botón de la portada), `contacto_agendar`, `galeria_agendar`, `cobertura_agendar`. Se envían a GA4 (`gtag`) y Meta Pixel (`fbq`) si están instalados.
 
 ## Decisiones técnicas
 

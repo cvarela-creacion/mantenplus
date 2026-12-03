@@ -7,7 +7,6 @@ TEL = 'tel:+56935402182'  # móvil y WhatsApp Business de MantenPlus
 WHATSAPP = WA + 'Hola%20MantenPlus%2C%20quiero%20agendar%20un%20servicio.'
 # Formulario de agenda en línea. ?fuente=sitio-web: en MantenPLUS Core la solicitud llega como «Web · Sitio web»
 AGENDAR = 'https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web'
-# data-book-open: donde existe el panel «Agendar servicio» (portada), el botón lo abre; si no, el enlace va directo a la agenda
 
 NAV = [('servicios', 'Servicios'), ('instalacion', 'Instalación'), ('galeria', 'Galería'),
        ('como-trabajamos', 'Cómo trabajamos'), ('empresas', 'Empresas'), ('equipo', 'Equipo'), ('contacto', 'Contacto')]
@@ -35,7 +34,7 @@ def header(base=''):
       </nav>
 
       <div class="site-header__actions">
-        <a class="btn btn--primary btn--sm" href="{AGENDAR}" data-book-open data-track="header_agendar">
+        <a class="btn btn--primary btn--sm" href="{AGENDAR}" data-track="header_agendar">
           Agendar
         </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
@@ -54,7 +53,7 @@ def header(base=''):
         </ul>
       </nav>
       <div class="mobile-menu__footer">
-        <a class="btn btn--primary btn--block" href="{AGENDAR}" data-book-open data-track="menu_agendar">Agendar servicio</a>
+        <a class="btn btn--primary btn--block" href="{AGENDAR}" data-track="menu_agendar">Agendar servicio</a>
 {quick_contact('menu')}
 {social()}
       </div>

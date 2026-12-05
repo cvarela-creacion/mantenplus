@@ -61,6 +61,12 @@ Visita → Hero («Agendar servicio») → Agenda en línea de MantenPLUS Core (
 - **Accesibilidad:** contraste AA, foco visible, «saltar al contenido», menú con `aria-expanded`, `prefers-reduced-motion` respetado.
 - **SEO:** `lang="es-CL"`, metadatos Open Graph, datos estructurados `HomeAndConstructionBusiness`.
 - **iOS / Android:** `viewport-fit=cover` + `env(safe-area-inset-bottom)` para el notch y la barra de gestos; objetivos táctiles ≥ 44 px.
+- **Portada en pantallas bajas** (5 dic 2026): en un notebook de 1366×768 la ventana útil del navegador queda en unos 1366×640. Ahí la foto quedaba angosta, la tarjeta tapaba la cara de los técnicos y «Agendar servicio» quedaba bajo el borde (se veía «solapada»). En `styles.css`, la regla `@media (min-width: 861px) and (max-height: 760px)` ajusta tres cosas:
+  - la foto mide al menos 300 px de alto y se encuadra para mostrar a los dos técnicos (`picture` como bloque, para que `object-position` funcione);
+  - la tarjeta es más compacta, con el título en dos líneas, así el botón se ve al entrar;
+  - hasta 1060 px de ancho (por ejemplo, un iPad horizontal), la tarjeta se angosta a 40rem.
+
+  Va después de las reglas base de la portada, para que estas no la anulen. Las pantallas de más de 760 px de alto y el celular no cambian. La prueba 3c de `tests/sitio.cjs` revisa en 8 tamaños de pantalla tres cosas: que se vean las dos caras, que la tarjeta no las tape y que el botón se vea al entrar.
 
 ## Nota legal sobre marcas
 

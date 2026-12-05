@@ -219,6 +219,42 @@ const server = http.createServer((req, res) => {
     await page.close();
   }
 
+  // 3c. Portada en notebook y escritorio: la tarjeta no tapa la cara de los técnicos, las dos caras se ven
+  // y el botón «Agendar servicio» se ve al entrar. Caras en la foto original de 1280×960 (x1, y1, x2, y2).
+  const CARAS = [[224, 96, 372, 224], [948, 296, 1096, 410]];
+  for (const [width, height] of [[1366, 640], [1280, 600], [1536, 730], [1366, 700], [1024, 600], [1024, 700], [1440, 900], [1920, 950]]) {
+    const { page } = await open({ width, height });
+    const r = await page.evaluate((lista) => {
+      const box = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const media = box('.hero-media'), card = box('.hero__card'), cta = box('.hero__cta');
+      const imgEl = document.querySelector('.hero-media__img'), img = imgEl.getBoundingClientRect();
+      // Con la foto recortada (object-fit: cover) se calcula el encuadre; si no, la foto parte arriba
+      const s = Math.max(img.width / 1280, img.height / 960);
+      const [px, py] = getComputedStyle(imgEl).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const offX = (1280 * s - img.width) * px, offY = (960 * s - img.height) * py;
+      const area = (a) => Math.max(0, a[2] - a[0]) * Math.max(0, a[3] - a[1]);
+      const cut = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+      const m = [media.left, media.top, media.right, media.bottom], c = [card.left, card.top, card.right, card.bottom];
+      const caras = lista.map(([x1, y1, x2, y2]) => {
+        const f = [img.left + x1 * s - offX, img.top + y1 * s - offY, img.left + x2 * s - offX, img.top + y2 * s - offY];
+        const visible = cut(f, m);
+        return { seVe: area(visible) / area(f), tapada: area(cut(visible, c)) / area(f) };
+      });
+      const fabs = [box('.call-fab'), box('.wa-fab')];
+      const hit = fabs.some((f) => !(f.right <= cta.left || f.left >= cta.right || f.bottom <= cta.top || f.top >= cta.bottom));
+      return { caras, ctaVisible: cta.bottom <= innerHeight, hit, overlap: Math.round(media.bottom - card.top) };
+    }, CARAS);
+    r.caras.forEach((f, i) => {
+      check(`${width}×${height}: se ve la cara del técnico ${i + 1}`, f.seVe >= 0.9, `${Math.round(f.seVe * 100)} %`);
+      check(`${width}×${height}: la tarjeta no tapa la cara del técnico ${i + 1}`, f.tapada <= 0.05, `${Math.round(f.tapada * 100)} %`);
+    });
+    check(`${width}×${height}: «Agendar servicio» visible al entrar`, r.ctaVisible);
+    check(`${width}×${height}: los botones flotantes no tapan el botón`, !r.hit);
+    // Las pantallas altas conservan la portada original: la tarjeta monta 8rem la foto
+    if (height > 760) check(`${width}×${height}: portada de pantallas altas sin cambios`, r.overlap === 128, `${r.overlap} px`);
+    await page.close();
+  }
+
   // 4. Carrusel en móvil
   {
     const { page } = await open({ width: 390, height: 844 });

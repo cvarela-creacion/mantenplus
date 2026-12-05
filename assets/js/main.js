@@ -69,6 +69,28 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  // Botones flotantes en computadores (5 dic 2026, pedido del dueño): mientras las etiquetas «Llámanos» y «Escríbenos»
+  // quedarían encima de la foto de la portada (por ejemplo, en un notebook), se ocultan y quedan solo los círculos,
+  // como en el celular. Apenas la foto deja de quedar detrás al bajar por la página, vuelven a aparecer.
+  const heroPhoto = document.querySelector('.hero-media');
+  if (fab && heroPhoto) {
+    const labels = [...fab.querySelectorAll('.fab-label')];
+    let queued = false;
+    const updateFab = () => {
+      queued = false;
+      const p = heroPhoto.getBoundingClientRect();
+      fab.classList.toggle('is-compact', labels.some((l) => {
+        const r = l.getBoundingClientRect(); // en el celular las etiquetas no se muestran: ancho 0
+        return r.width > 0 && r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top;
+      }));
+    };
+    const queueFab = () => { if (!queued) { queued = true; requestAnimationFrame(updateFab); } };
+    updateFab();
+    ['scroll', 'resize', 'load'].forEach((t) => window.addEventListener(t, queueFab, { passive: true }));
+    fab.addEventListener('animationend', queueFab); // al terminar de entrar (sube 16 px al cargar)
+    document.fonts?.ready.then(queueFab);
+  }
+
   // Menú móvil
   const toggle = document.querySelector('[data-menu-toggle]');
   const menu = document.querySelector('[data-mobile-menu]');

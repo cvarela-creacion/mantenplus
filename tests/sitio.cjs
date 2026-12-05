@@ -225,8 +225,25 @@ const server = http.createServer((req, res) => {
   // (1349×642 y 1920×960), un iPad horizontal (1180×740) y un celular acostado (932×430).
   // Caras en la foto original de 1280×960 (x1, y1, x2, y2).
   const CARAS = [[224, 96, 372, 224], [948, 296, 1096, 410]];
+  // Los botones flotantes: mientras «Llámanos» y «Escríbenos» quedarían sobre la foto, se ocultan (quedan los
+  // círculos) y no dejan una zona invisible que llame; al bajar, vuelven. En el monitor del dueño no cambian.
+  const fabEstado = (page) => page.evaluate(() => {
+    const vis = (e) => e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0;
+    const m = document.querySelector('.hero-media').getBoundingClientRect();
+    const labels = [...document.querySelectorAll('.fab-label')];
+    const sobreFoto = labels.filter(vis).filter((l) => { const r = l.getBoundingClientRect(); return r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top; }).length;
+    const centro = (e) => { const r = e.getBoundingClientRect(); return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); };
+    const zonaInvisible = labels.filter((l) => l.offsetWidth > 0 && !vis(l)).some((l) => centro(l)?.closest('.call-fab, .wa-fab'));
+    return { visibles: labels.filter(vis).length, sobreFoto, zonaInvisible, circulos: !!centro(document.querySelector('.wa-fab__circle'))?.closest('.wa-fab') && !!centro(document.querySelector('.call-fab__circle'))?.closest('.call-fab') };
+  });
   for (const [width, height] of [[1349, 642], [1366, 640], [1280, 600], [1536, 730], [1366, 700], [1024, 600], [1024, 700], [1180, 740], [1440, 900], [1920, 950], [1920, 960], [932, 430]]) {
     const { page } = await open({ width, height });
+    await page.waitForTimeout(1300); // los botones flotantes entran con una animación corta
+    const fe = await fabEstado(page);
+    check(`${width}×${height}: «Llámanos» y «Escríbenos» no quedan sobre la foto`, fe.sobreFoto === 0, `${fe.sobreFoto} sobre la foto`);
+    check(`${width}×${height}: las palabras ocultas no dejan una zona invisible que llame`, !fe.zonaInvisible);
+    check(`${width}×${height}: los círculos de llamada y WhatsApp se pueden tocar`, fe.circulos);
+    if (width === 1920) check(`${width}×${height}: en el monitor se ven «Llámanos» y «Escríbenos» al entrar`, fe.visibles === 2, `${fe.visibles} de 2`);
     const r = await page.evaluate((lista) => {
       const rect = (b) => [b.left, b.top, b.right, b.bottom];
       const box = (sel) => rect(document.querySelector(sel).getBoundingClientRect());
@@ -234,7 +251,8 @@ const server = http.createServer((req, res) => {
       const cut = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
       const media = box('.hero-media'), card = box('.hero__card'), trust = box('.hero__stage > .trust'), cta = box('.hero__cta');
       const pantalla = [0, 0, innerWidth, innerHeight];
-      const fabs = [...document.querySelectorAll('.fab-label, .call-fab__circle, .wa-fab__circle')].filter((e) => e.offsetWidth > 0).map((e) => rect(e.getBoundingClientRect()));
+      // Solo lo que se ve: las etiquetas ocultas no tapan nada
+      const fabs = [...document.querySelectorAll('.fab-label, .call-fab__circle, .wa-fab__circle')].filter((e) => e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0).map((e) => rect(e.getBoundingClientRect()));
       // Con la foto recortada (object-fit: cover) se calcula el encuadre
       const imgEl = document.querySelector('.hero-media__img'), img = imgEl.getBoundingClientRect();
       const s = Math.max(img.width / 1280, img.height / 960);
@@ -260,6 +278,11 @@ const server = http.createServer((req, res) => {
     check(`${width}×${height}: «Agendar servicio» visible al entrar`, r.ctaVisible);
     check(`${width}×${height}: los botones flotantes no tapan el botón`, !r.tapaBoton);
     check(`${width}×${height}: los botones flotantes no tapan los sellos de confianza`, r.tapaSellos === 0, `${r.tapaSellos} sellos tapados`);
+    if (width === 1349) {
+      await page.evaluate(() => scrollTo(0, 450)); await page.waitForTimeout(600);
+      const abajo = await fabEstado(page);
+      check(`${width}×${height}: al bajar por la página vuelven «Llámanos» y «Escríbenos»`, abajo.visibles === 2, `${abajo.visibles} de 2`);
+    }
     await page.close();
   }
 

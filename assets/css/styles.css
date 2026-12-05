@@ -855,8 +855,13 @@ html:has(dialog[open]) { overflow: hidden; } /* la página no se desplaza detrá
 .fab-label {
   padding: .5rem .9rem; font-family: var(--font-display); font-size: .875rem; font-weight: 700; color: var(--ink);
   background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-pill); box-shadow: var(--shadow-md);
-  transition: transform .25s var(--ease);
+  transition: transform .25s var(--ease), opacity .2s var(--ease), visibility .2s;
 }
+/* Computadores: mientras las etiquetas quedarían encima de la foto de la portada, main.js pone .is-compact y se
+   ocultan; quedan los círculos. Solo los círculos reciben el clic, para que no quede una zona invisible que llame. */
+.fab-stack.is-compact .fab-label { opacity: 0; visibility: hidden; }
+.fab-stack.is-compact .call-fab, .fab-stack.is-compact .wa-fab { pointer-events: none; }
+.fab-stack.is-compact .call-fab__circle, .fab-stack.is-compact .wa-fab__circle { pointer-events: auto; }
 .wa-fab__circle, .call-fab__circle {
   display: grid; place-items: center; border-radius: 50%; color: #FFFFFF;
   transition: transform .25s var(--ease), box-shadow .25s var(--ease), background-color .2s;

@@ -29,7 +29,7 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 | 12 | `#cobertura` | «¿Llegan a mi comuna?» | Comunas por zona + comprobador |
 | 13 | `#faq` | Resolver objeciones finales | Acordeón con 10 preguntas |
 | 14 | `#contacto` | Cierre | WhatsApp directo, llamada al móvil, contacto@mantenplus.cl, redes |
-| — | Botones flotantes | Contacto siempre a mano | «Llámanos» (azul, audífonos) sobre «Escríbenos» (verde original de WhatsApp) |
+| — | Botones flotantes | Contacto siempre a mano | «Llámanos» (azul, audífonos) sobre «Escríbenos» (verde original de WhatsApp). En el celular solo se ven los círculos. En computadores, mientras las palabras quedarían sobre la foto de la portada (por ejemplo, en un notebook), también quedan solo los círculos; al bajar, vuelven |
 
 **Fase 2 (SEO local):** páginas `/reparacion-lavadoras`, `/reparacion-refrigeradores`, `/reparacion-encimeras`, `/servicio-tecnico-bosch`, `/servicio-tecnico-miele`… y por comuna (`/servicio-tecnico-las-condes`). Es lo que de verdad posiciona en Google para búsquedas como «técnico lavadora Bosch Vitacura».
 
@@ -64,13 +64,17 @@ Visita → Hero («Agendar servicio») → Agenda en línea de MantenPLUS Core (
 - **Portada en computadores** (5 dic 2026, pedido del dueño): desde 861 px de ancho, el texto va a la izquierda y la foto a la derecha. Antes, la tarjeta blanca montaba la parte de abajo de una foto ancha y baja. En un monitor solo se veían los torsos de los técnicos. En un notebook de 1366×768 (unos 1366×640 útiles con la barra del navegador), la tarjeta les tapaba la cara y «Agendar servicio» quedaba bajo el borde. En `styles.css`:
   - la foto mide el alto de la pantalla menos la cabecera, entre 360 y 560 px, y nunca es más alta que ancha. Así se ve a los dos técnicos casi de cuerpo entero, también en un iPad horizontal, y nada tapa la foto. `picture` va como bloque, para que `object-position` funcione;
   - el título se ajusta a la altura de la pantalla. En pantallas de hasta 760 px de alto, los espacios son más compactos, así el botón se ve al entrar. Estas reglas van después de las reglas base de la portada, para que estas no las anulen;
-  - los sellos de confianza van bajo el botón, a la izquierda, así las etiquetas de los botones flotantes ya no los tapan.
+  - los sellos de confianza van bajo el botón, a la izquierda, así las etiquetas de los botones flotantes ya no los tapan;
+  - en un notebook, las palabras «Llámanos» y «Escríbenos» de los botones flotantes quedaban sobre las piernas del técnico de la derecha. Mientras quedarían sobre la foto, `main.js` pone `.is-compact` en los botones flotantes y las palabras se ocultan; quedan los círculos, como en el celular. Al bajar por la página, vuelven. Las palabras ocultas no reciben clics, así no queda una zona invisible que llame. En un monitor grande no cambia nada. En ventanas angostas (por ejemplo, un iPad horizontal), los círculos igual tocan la esquina de la foto: se dejaron a la vista para no esconder WhatsApp.
 
   El celular no cambia: se comparó píxel a píxel. La prueba 3c de `tests/sitio.cjs` usa 12 tamaños de pantalla, incluidos los dos computadores del dueño, un iPad horizontal y un celular acostado. En cada uno revisa:
   - que nada monte la foto;
   - que las dos caras se vean completas al entrar y que nada las tape;
   - que el botón se vea al entrar;
-  - que los botones flotantes no tapen el botón ni los sellos.
+  - que los botones flotantes no tapen el botón ni los sellos;
+  - que «Llámanos» y «Escríbenos» no queden sobre la foto, que las palabras ocultas no dejen una zona invisible que llame y que los círculos se puedan tocar.
+
+  Además revisa que en el monitor del dueño las palabras se vean al entrar y que en el notebook vuelvan al bajar.
 
 ## Nota legal sobre marcas
 

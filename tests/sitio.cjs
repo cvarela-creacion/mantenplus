@@ -219,39 +219,47 @@ const server = http.createServer((req, res) => {
     await page.close();
   }
 
-  // 3c. Portada en notebook y escritorio: la tarjeta no tapa la cara de los técnicos, las dos caras se ven
-  // y el botón «Agendar servicio» se ve al entrar. Caras en la foto original de 1280×960 (x1, y1, x2, y2).
+  // 3c. Portada en computadores (desde 861 px de ancho, 5 dic 2026): texto a la izquierda y foto a la derecha.
+  // Nada monta la foto, las dos caras se ven completas al entrar y nada las tapa, «Agendar servicio» se ve al entrar
+  // y los botones flotantes no tapan el botón ni los sellos de confianza. Incluye los dos computadores del dueño
+  // (1349×642 y 1920×960), un iPad horizontal (1180×740) y un celular acostado (932×430).
+  // Caras en la foto original de 1280×960 (x1, y1, x2, y2).
   const CARAS = [[224, 96, 372, 224], [948, 296, 1096, 410]];
-  for (const [width, height] of [[1366, 640], [1280, 600], [1536, 730], [1366, 700], [1024, 600], [1024, 700], [1440, 900], [1920, 950]]) {
+  for (const [width, height] of [[1349, 642], [1366, 640], [1280, 600], [1536, 730], [1366, 700], [1024, 600], [1024, 700], [1180, 740], [1440, 900], [1920, 950], [1920, 960], [932, 430]]) {
     const { page } = await open({ width, height });
     const r = await page.evaluate((lista) => {
-      const box = (sel) => document.querySelector(sel).getBoundingClientRect();
-      const media = box('.hero-media'), card = box('.hero__card'), cta = box('.hero__cta');
+      const rect = (b) => [b.left, b.top, b.right, b.bottom];
+      const box = (sel) => rect(document.querySelector(sel).getBoundingClientRect());
+      const area = (a) => Math.max(0, a[2] - a[0]) * Math.max(0, a[3] - a[1]);
+      const cut = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+      const media = box('.hero-media'), card = box('.hero__card'), trust = box('.hero__stage > .trust'), cta = box('.hero__cta');
+      const pantalla = [0, 0, innerWidth, innerHeight];
+      const fabs = [...document.querySelectorAll('.fab-label, .call-fab__circle, .wa-fab__circle')].filter((e) => e.offsetWidth > 0).map((e) => rect(e.getBoundingClientRect()));
+      // Con la foto recortada (object-fit: cover) se calcula el encuadre
       const imgEl = document.querySelector('.hero-media__img'), img = imgEl.getBoundingClientRect();
-      // Con la foto recortada (object-fit: cover) se calcula el encuadre; si no, la foto parte arriba
       const s = Math.max(img.width / 1280, img.height / 960);
       const [px, py] = getComputedStyle(imgEl).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
       const offX = (1280 * s - img.width) * px, offY = (960 * s - img.height) * py;
-      const area = (a) => Math.max(0, a[2] - a[0]) * Math.max(0, a[3] - a[1]);
-      const cut = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
-      const m = [media.left, media.top, media.right, media.bottom], c = [card.left, card.top, card.right, card.bottom];
+      const encima = [card, trust, ...fabs];
       const caras = lista.map(([x1, y1, x2, y2]) => {
         const f = [img.left + x1 * s - offX, img.top + y1 * s - offY, img.left + x2 * s - offX, img.top + y2 * s - offY];
-        const visible = cut(f, m);
-        return { seVe: area(visible) / area(f), tapada: area(cut(visible, c)) / area(f) };
+        const visible = cut(cut(f, media), pantalla);
+        return { seVe: area(visible) / area(f), tapada: Math.max(...encima.map((e) => area(cut(visible, e)))) / area(f) };
       });
-      const fabs = [box('.call-fab'), box('.wa-fab')];
-      const hit = fabs.some((f) => !(f.right <= cta.left || f.left >= cta.right || f.bottom <= cta.top || f.top >= cta.bottom));
-      return { caras, ctaVisible: cta.bottom <= innerHeight, hit, overlap: Math.round(media.bottom - card.top) };
+      const sellos = [...document.querySelectorAll('.hero__stage > .trust li')].map((li) => { const rg = document.createRange(); rg.selectNodeContents(li); return rect(rg.getBoundingClientRect()); });
+      return {
+        caras, montaFoto: area(cut(card, media)) + area(cut(trust, media)), ctaVisible: cta[3] <= innerHeight,
+        tapaBoton: fabs.some((f) => area(cut(f, cta)) > 0), tapaSellos: sellos.filter((t) => fabs.some((f) => area(cut(f, t)) > 0)).length,
+      };
     }, CARAS);
+    check(`${width}×${height}: el texto y los sellos no montan la foto`, r.montaFoto === 0, `${Math.round(r.montaFoto)} px²`);
     r.caras.forEach((f, i) => {
-      check(`${width}×${height}: se ve la cara del técnico ${i + 1}`, f.seVe >= 0.9, `${Math.round(f.seVe * 100)} %`);
-      check(`${width}×${height}: la tarjeta no tapa la cara del técnico ${i + 1}`, f.tapada <= 0.05, `${Math.round(f.tapada * 100)} %`);
+      check(`${width}×${height}: la cara del técnico ${i + 1} se ve completa al entrar`, f.seVe >= 0.98, `${Math.round(f.seVe * 100)} %`);
+      check(`${width}×${height}: nada tapa la cara del técnico ${i + 1}`, f.tapada === 0, `${Math.round(f.tapada * 100)} %`);
     });
     check(`${width}×${height}: «Agendar servicio» visible al entrar`, r.ctaVisible);
-    check(`${width}×${height}: los botones flotantes no tapan el botón`, !r.hit);
-    // Las pantallas altas conservan la portada original: la tarjeta monta 8rem la foto
-    if (height > 760) check(`${width}×${height}: portada de pantallas altas sin cambios`, r.overlap === 128, `${r.overlap} px`);
+    check(`${width}×${height}: los botones flotantes no tapan el botón`, !r.tapaBoton);
+    check(`${width}×${height}: los botones flotantes no tapan los sellos de confianza`, r.tapaSellos === 0, `${r.tapaSellos} sellos tapados`);
     await page.close();
   }
 

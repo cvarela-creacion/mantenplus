@@ -15,7 +15,7 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 | # | Sección (ancla) | Objetivo | Recurso clave |
 |---|---|---|---|
 | 0 | Header fijo | Navegar sin perder la CTA | Logo con eslogan + 7 enlaces + «Agendar» |
-| 1 | **Hero** | Captar y convertir en 5 segundos | Portada limpia: foto real de una cocina luminosa (`portada-cocina`, sin logos de terceros) y tarjeta blanca con franja de servicios, H1 «Servicio técnico de electrodomésticos en Santiago», una línea de texto y **un solo** botón «Agendar servicio», que lleva directo a la agenda en línea |
+| 1 | **Hero** | Captar y convertir en 5 segundos | Portada limpia: foto real de una cocina luminosa (`portada-cocina`, sin logos de terceros). En computadores, el texto va a la izquierda y la foto a la derecha; en el celular, la foto va arriba y la tarjeta blanca debajo. Franja de servicios, H1 «Servicio técnico de electrodomésticos en Santiago», una línea de texto y **un solo** botón «Agendar servicio», que lleva directo a la agenda en línea |
 | 2 | Franja de marcas | Autoridad inmediata | Bosch, Siemens, Miele, Neff, Gaggenau, AEG (en texto) |
 | 3 | `#servicios` | «Reparan lo que tengo» | Tarjetas por equipo con **micro-video en bucle** |
 | 4 | `#instalacion` | **Diferencial**: instalación y panelado | Equipos encastrables y panelables de alta gama |
@@ -61,12 +61,16 @@ Visita → Hero («Agendar servicio») → Agenda en línea de MantenPLUS Core (
 - **Accesibilidad:** contraste AA, foco visible, «saltar al contenido», menú con `aria-expanded`, `prefers-reduced-motion` respetado.
 - **SEO:** `lang="es-CL"`, metadatos Open Graph, datos estructurados `HomeAndConstructionBusiness`.
 - **iOS / Android:** `viewport-fit=cover` + `env(safe-area-inset-bottom)` para el notch y la barra de gestos; objetivos táctiles ≥ 44 px.
-- **Portada en pantallas bajas** (5 dic 2026): en un notebook de 1366×768 la ventana útil del navegador queda en unos 1366×640. Ahí la foto quedaba angosta, la tarjeta tapaba la cara de los técnicos y «Agendar servicio» quedaba bajo el borde (se veía «solapada»). En `styles.css`, la regla `@media (min-width: 861px) and (max-height: 760px)` ajusta tres cosas:
-  - la foto mide al menos 300 px de alto y se encuadra para mostrar a los dos técnicos (`picture` como bloque, para que `object-position` funcione);
-  - la tarjeta es más compacta, con el título en dos líneas, así el botón se ve al entrar;
-  - hasta 1060 px de ancho (por ejemplo, un iPad horizontal), la tarjeta se angosta a 40rem.
+- **Portada en computadores** (5 dic 2026, pedido del dueño): desde 861 px de ancho, el texto va a la izquierda y la foto a la derecha. Antes, la tarjeta blanca montaba la parte de abajo de una foto ancha y baja. En un monitor solo se veían los torsos de los técnicos. En un notebook de 1366×768 (unos 1366×640 útiles con la barra del navegador), la tarjeta les tapaba la cara y «Agendar servicio» quedaba bajo el borde. En `styles.css`:
+  - la foto mide el alto de la pantalla menos la cabecera, entre 360 y 560 px, y nunca es más alta que ancha. Así se ve a los dos técnicos casi de cuerpo entero, también en un iPad horizontal, y nada tapa la foto. `picture` va como bloque, para que `object-position` funcione;
+  - el título se ajusta a la altura de la pantalla. En pantallas de hasta 760 px de alto, los espacios son más compactos, así el botón se ve al entrar. Estas reglas van después de las reglas base de la portada, para que estas no las anulen;
+  - los sellos de confianza van bajo el botón, a la izquierda, así las etiquetas de los botones flotantes ya no los tapan.
 
-  Va después de las reglas base de la portada, para que estas no la anulen. Las pantallas de más de 760 px de alto y el celular no cambian. La prueba 3c de `tests/sitio.cjs` revisa en 8 tamaños de pantalla tres cosas: que se vean las dos caras, que la tarjeta no las tape y que el botón se vea al entrar.
+  El celular no cambia: se comparó píxel a píxel. La prueba 3c de `tests/sitio.cjs` usa 12 tamaños de pantalla, incluidos los dos computadores del dueño, un iPad horizontal y un celular acostado. En cada uno revisa:
+  - que nada monte la foto;
+  - que las dos caras se vean completas al entrar y que nada las tape;
+  - que el botón se vea al entrar;
+  - que los botones flotantes no tapen el botón ni los sellos.
 
 ## Nota legal sobre marcas
 

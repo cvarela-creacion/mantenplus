@@ -4,7 +4,7 @@
   const WA_READY = /^569\d{8}$/.test(WA_NUMBER);
   const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
   // Formulario de agenda en línea (botones «Agendar»). ?fuente=sitio-web: en MantenPLUS Core llega como «Web · Sitio web»
-  const AGENDA = 'https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web';
+  const AGENDA = 'https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web';
 
   // Letras fijas (5 dic 2026): Firefox en Windows 7 y 8 no aplica el grosor de las letras variables y dibuja todo con
   // el grosor normal (los títulos se ven delgados). Si un texto en grosor 800 mide lo mismo que en 400, se pone

@@ -6,7 +6,7 @@ WA = 'https://wa.me/56935402182?text='
 TEL = 'tel:+56935402182'  # móvil y WhatsApp Business de MantenPlus
 WHATSAPP = WA + 'Hola%20MantenPlus%2C%20quiero%20agendar%20un%20servicio.'
 # Formulario de agenda en línea. ?fuente=sitio-web: en MantenPLUS Core la solicitud llega como «Web · Sitio web»
-AGENDAR = 'https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web'
+AGENDAR = 'https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web'
 
 NAV = [('servicios', 'Servicios'), ('instalacion', 'Instalación'), ('galeria', 'Galería'),
        ('como-trabajamos', 'Cómo trabajamos'), ('empresas', 'Empresas'), ('equipo', 'Equipo'), ('contacto', 'Contacto')]

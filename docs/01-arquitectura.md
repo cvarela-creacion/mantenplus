@@ -8,7 +8,7 @@ El cliente medio-alto de Santiago no compra «una reparación». Compra **tranqu
 2. **«¿Me van a cobrar de más?»** → diagnóstico transparente *antes* de reparar y garantía por escrito.
 3. **«¿Saben de equipos de alta gama?»** → despiece técnico, especialización en ingeniería alemana.
 
-Cada sección responde una objeción y termina invitando a **Agendar servicio** (agenda en línea: https://mantenplus.onrender.com/agendar/mantenplus). WhatsApp, la llamada y el correo quedan como contacto directo.
+Cada sección responde una objeción y termina invitando a **Agendar servicio** (agenda en línea: https://app.mantenplus.cl/agendar/mantenplus). WhatsApp, la llamada y el correo quedan como contacto directo.
 
 ## Mapa del sitio (fase 1: landing de una página + páginas SEO)
 
@@ -37,7 +37,7 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 
 ```
 Visita → Hero («Agendar servicio») → Agenda en línea de MantenPLUS Core (servicio, equipo, falla, dirección y contacto)
-         https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web
+         https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web
 ```
 
 - **Una sola acción principal** en todo el sitio: *Agendar servicio*, que abre la agenda en línea. WhatsApp («Escríbenos»), la llamada y el correo son contacto adicional.

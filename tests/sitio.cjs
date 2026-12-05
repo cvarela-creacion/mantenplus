@@ -34,7 +34,7 @@ const server = http.createServer((req, res) => {
     page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
     // La web despierta la agenda en línea (MantenPLUS Core en Render) con una petición a /health: se responde aquí
     const wakes = [];
-    await page.route('https://mantenplus.onrender.com/health', (route) => { wakes.push(route.request()); route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }); });
+    await page.route('https://app.mantenplus.cl/health', (route) => { wakes.push(route.request()); route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }); });
     await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'networkidle' });
     return { page, problems, wakes };
   };
@@ -98,11 +98,11 @@ const server = http.createServer((req, res) => {
     // Opciones del aviso: sin CORS (no lee la respuesta), sin cookies y sin la dirección de la página
     const page = await browser.newPage();
     await page.addInitScript(() => { const f = window.fetch; window.__wakeOpts = []; window.fetch = (u, o) => { window.__wakeOpts.push([String(u), o]); return f(u, o); }; });
-    await page.route('https://mantenplus.onrender.com/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
+    await page.route('https://app.mantenplus.cl/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
     await page.goto(`${ORIGIN}/index.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.__wakeOpts.length > 0, null, { timeout: 4000 }).catch(() => {});
     const [u, o] = (await page.evaluate(() => window.__wakeOpts[0])) || [];
-    check('Despertar: petición sin CORS, sin cookies y sin la página visitada', u === 'https://mantenplus.onrender.com/health' && o?.mode === 'no-cors' && o?.credentials === 'omit' && o?.referrerPolicy === 'no-referrer', JSON.stringify([u, o]));
+    check('Despertar: petición sin CORS, sin cookies y sin la página visitada', u === 'https://app.mantenplus.cl/health' && o?.mode === 'no-cors' && o?.credentials === 'omit' && o?.referrerPolicy === 'no-referrer', JSON.stringify([u, o]));
     await page.close();
   }
 
@@ -114,7 +114,7 @@ const server = http.createServer((req, res) => {
     const lastOpened = () => page.evaluate(() => window.__opened.at(-1) || '');
     // Portada limpia: un solo «Agendar», que lleva directo a la agenda en línea (sin panel previo: la agenda
     // de MantenPLUS Core pregunta servicio, equipo y falla una sola vez)
-    const AGENDA = 'https://mantenplus.onrender.com/agendar/mantenplus';
+    const AGENDA = 'https://app.mantenplus.cl/agendar/mantenplus';
     await page.route(`${AGENDA}**`, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Agenda</title>' }));
     const heroAg = await page.$$eval('.hero a', (els) => els.filter((a) => /Agendar/.test(a.textContent)).map((a) => a.getAttribute('href')));
     check('Portada: un solo botón «Agendar»', heroAg.length === 1, heroAg.join(' '));
@@ -132,9 +132,9 @@ const server = http.createServer((req, res) => {
     const u2 = await goes('.site-header .btn--primary');
     check('Agenda: el «Agendar» de la cabecera también', u2 === `${AGENDA}?fuente=sitio-web`, u2);
     const ag = await page.evaluate(() => [...document.querySelectorAll('a')].filter((a) => /Agendar/.test(a.textContent)).map((a) => a.href));
-    check('Agenda: todos los botones «Agendar» abren el formulario en línea', ag.length >= 4 && ag.every((h) => h.startsWith('https://mantenplus.onrender.com/agendar/mantenplus')), ag.filter((h) => !h.includes('onrender')).join(' '));
+    check('Agenda: todos los botones «Agendar» abren el formulario en línea', ag.length >= 4 && ag.every((h) => h.startsWith('https://app.mantenplus.cl/agendar/mantenplus')), ag.filter((h) => !h.startsWith('https://app.mantenplus.cl/agendar/mantenplus')).join(' '));
     check('Agenda: todos los botones marcan el origen (fuente=sitio-web → «Web · Sitio web»)', ag.every((h) => new URL(h).searchParams.get('fuente') === 'sitio-web'), ag.filter((h) => !h.includes('fuente=sitio-web')).join(' '));
-    check('Agenda: sin «Agendar» repetidos en Servicios, Cómo trabajamos y Charlas de uso', await page.evaluate(() => ['servicios', 'como-trabajamos', 'charlas-de-uso'].every((id) => !document.querySelector(`#${id} a[href*="onrender.com/agendar"]`))));
+    check('Agenda: sin «Agendar» repetidos en Servicios, Cómo trabajamos y Charlas de uso', await page.evaluate(() => ['servicios', 'como-trabajamos', 'charlas-de-uso'].every((id) => !document.querySelector(`#${id} a[href*="app.mantenplus.cl/agendar"]`))));
     check('Portada: foto sin logos de terceros (copia propia para la portada)', (await page.getAttribute('.hero-media__img', 'src')) === 'assets/img/portada-cocina-1280.webp');
     // Enlaces de WhatsApp y llamada: número real
     check('WhatsApp: todos los enlaces van al número real y abren en pestaña nueva', await page.evaluate(() => { const l = [...document.querySelectorAll('a[href*="wa.me/"]')]; return l.length >= 7 && l.every((a) => a.href.startsWith('https://wa.me/56935402182?') && a.target === '_blank'); })); // 7: menú, instalación, empresas, preguntas, contacto, pie y botón flotante
@@ -213,9 +213,9 @@ const server = http.createServer((req, res) => {
     });
     check(`${width}×${height}: «Agendar servicio» visible al entrar`, r.visible);
     check(`${width}×${height}: los botones flotantes no tapan el botón`, !r.hit);
-    await page.route('https://mantenplus.onrender.com/agendar/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Agenda</title>' }));
-    await Promise.all([page.waitForURL('https://mantenplus.onrender.com/agendar/**'), page.tap('.hero__cta')]);
-    check(`${width}×${height}: tocar «Agendar servicio» abre la agenda en línea`, page.url() === 'https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web', page.url());
+    await page.route('https://app.mantenplus.cl/agendar/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Agenda</title>' }));
+    await Promise.all([page.waitForURL('https://app.mantenplus.cl/agendar/**'), page.tap('.hero__cta')]);
+    check(`${width}×${height}: tocar «Agendar servicio» abre la agenda en línea`, page.url() === 'https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web', page.url());
     await page.close();
   }
 
@@ -292,7 +292,7 @@ const server = http.createServer((req, res) => {
   {
     const pagina = async (file, { sinVariables = false, recordado = false, sinMainJs = false } = {}) => {
       const page = await browser.newPage({ viewport: { width: 1349, height: 642 } });
-      await page.route('https://mantenplus.onrender.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
+      await page.route('https://app.mantenplus.cl/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
       if (sinVariables) {
         for (const [variable, fija] of [['jakarta-latin', 'jakarta-latin-700'], ['inter-latin', 'inter-latin-400']]) {
           await page.route(`**/assets/fonts/${variable}.woff2`, (route) => route.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(ROOT, 'assets/fonts', `${fija}.woff2`)) }));
@@ -359,7 +359,7 @@ const server = http.createServer((req, res) => {
     const visibles = () => page.evaluate(() => [...document.querySelectorAll('[data-gallery-group]')].filter((g) => !g.hidden).map((g) => g.dataset.galleryGroup).join(','));
     check('Galería completa: tres categorías', (await visibles()) === 'instalacion,reparacion,mantenimiento');
     const agG = await page.evaluate(() => [...document.querySelectorAll('a')].filter((a) => /Agendar/.test(a.textContent)).map((a) => a.href));
-    check('Galería completa: los botones «Agendar» marcan el origen', agG.length >= 3 && agG.every((h) => h.startsWith('https://mantenplus.onrender.com/agendar/mantenplus?') && new URL(h).searchParams.get('fuente') === 'sitio-web'), agG.join(' '));
+    check('Galería completa: los botones «Agendar» marcan el origen', agG.length >= 3 && agG.every((h) => h.startsWith('https://app.mantenplus.cl/agendar/mantenplus?') && new URL(h).searchParams.get('fuente') === 'sitio-web'), agG.join(' '));
     await page.click('[data-gallery-filter="mantenimiento"]');
     check('Galería completa: el filtro muestra solo mantenimiento', (await visibles()) === 'mantenimiento');
     await page.click('[data-gallery-filter="todas"]');

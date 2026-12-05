@@ -286,6 +286,64 @@ const server = http.createServer((req, res) => {
     await page.close();
   }
 
+  // 3d. Letras fijas: Firefox en Windows 7 y 8 no aplica el grosor de las letras variables y dibuja todo con un solo
+  // grosor (los títulos se ven delgados). Se simula sirviendo, en lugar de cada letra variable, una copia de un solo
+  // grosor. Ahí main.js debe pasar a las copias fijas; en un navegador normal no debe cambiar nada.
+  {
+    const pagina = async (file, { sinVariables = false, recordado = false, sinMainJs = false } = {}) => {
+      const page = await browser.newPage({ viewport: { width: 1349, height: 642 } });
+      await page.route('https://mantenplus.onrender.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
+      if (sinVariables) {
+        for (const [variable, fija] of [['jakarta-latin', 'jakarta-latin-700'], ['inter-latin', 'inter-latin-400']]) {
+          await page.route(`**/assets/fonts/${variable}.woff2`, (route) => route.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(ROOT, 'assets/fonts', `${fija}.woff2`)) }));
+        }
+      }
+      if (sinMainJs) await page.route('**/assets/js/main.js', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+      if (recordado) await page.addInitScript(() => localStorage.setItem('letras-fijas', '1'));
+      await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(800);
+      const r = await page.evaluate(() => ({
+        clase: document.documentElement.classList.contains('letras-fijas'),
+        recuerda: localStorage.getItem('letras-fijas'),
+        copias: performance.getEntriesByType('resource').filter((e) => /fonts\/\w+-latin-\d+\.woff2/.test(e.name)).length,
+        familia: getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0].replace(/"/g, ''),
+        ancho: document.querySelector('h1').getBoundingClientRect().width,
+        cargada: document.fonts.check('800 48px "Plus Jakarta Sans Fija"'),
+      }));
+      await page.close();
+      return r;
+    };
+    const normal = await pagina('index.html');
+    check('Letras: en un navegador normal no se usan ni se descargan las copias fijas', !normal.clase && normal.copias === 0 && normal.familia === 'Plus Jakarta Sans', JSON.stringify(normal));
+    const sin = await pagina('index.html', { sinVariables: true });
+    check('Letras: sin letras variables (Firefox en Windows 7) pasa a las copias fijas', sin.clase && sin.familia === 'Plus Jakarta Sans Fija' && sin.cargada, JSON.stringify(sin));
+    check('Letras: con las copias fijas, el título tiene el mismo grosor que en un navegador normal', Math.abs(sin.ancho - normal.ancho) < 1, `${Math.round(sin.ancho)} px vs ${Math.round(normal.ancho)} px`);
+    check('Letras: lo recuerda para la próxima visita', sin.recuerda === '1');
+    const galeria = await pagina('galeria.html', { sinVariables: true });
+    check('Letras: también en la galería', galeria.clase && galeria.familia === 'Plus Jakarta Sans Fija', JSON.stringify(galeria));
+    const desdeInicio = await pagina('index.html', { recordado: true, sinMainJs: true });
+    check('Letras: si ya lo recordaba, usa las copias fijas desde el inicio (script del <head>)', desdeInicio.clase);
+    const corregido = await pagina('index.html', { recordado: true });
+    check('Letras: si el navegador sí aplica el grosor, vuelve a la letra variable y lo olvida', !corregido.clase && corregido.recuerda === null, JSON.stringify(corregido));
+    // Cada letra y grosor que usan las páginas tiene su copia fija (si se agrega otro grosor: tools/letras-fijas.py)
+    for (const [file, width] of [['index.html', 1440], ['index.html', 390], ['galeria.html', 1440]]) {
+      const { page } = await open({ width, height: 900 }, {}, file);
+      const faltan = await page.evaluate(() => {
+        const sinComillas = (s) => s.replace(/"/g, '').trim();
+        const fijas = new Set([...document.fonts].filter((f) => / Fija$/.test(sinComillas(f.family))).map((f) => `${sinComillas(f.family).replace(/ Fija$/, '')} ${f.weight}`));
+        const usadas = new Set(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+        while ((n = w.nextNode())) {
+          if (!n.textContent.trim()) continue;
+          const cs = getComputedStyle(n.parentElement); const fam = sinComillas(cs.fontFamily.split(',')[0]);
+          if (fam === 'Inter' || fam === 'Plus Jakarta Sans') usadas.add(`${fam} ${cs.fontWeight}`);
+        }
+        return [...usadas].filter((u) => !fijas.has(u));
+      });
+      check(`Letras: ${file} ${width} px: cada grosor usado tiene su copia fija`, faltan.length === 0, faltan.join(', '));
+      await page.close();
+    }
+  }
+
   // 4. Carrusel en móvil
   {
     const { page } = await open({ width: 390, height: 844 });

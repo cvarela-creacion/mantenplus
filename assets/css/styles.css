@@ -11,6 +11,20 @@
 /* Tipografías autoalojadas (WOFF2 variables, licencia SIL OFL en assets/fonts): sin peticiones a terceros */
 @font-face { font-family: "Inter"; src: url("../fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Plus Jakarta Sans"; src: url("../fonts/jakarta-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+/* Letras fijas (5 dic 2026): Firefox en Windows 7 y 8 no aplica el grosor de las letras variables. Dibuja todo con
+   el grosor normal y los títulos se ven delgados. main.js lo detecta y pone <html class="letras-fijas">; entonces se
+   usan estas copias de cada grosor (tools/letras-fijas.py), que solo descargan esos navegadores. Mientras cargan, se
+   sigue viendo la letra variable, no la del sistema. */
+@font-face { font-family: "Inter Fija"; src: url("../fonts/inter-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter Fija"; src: url("../fonts/inter-latin-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter Fija"; src: url("../fonts/inter-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Inter Fija"; src: url("../fonts/inter-latin-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans Fija"; src: url("../fonts/jakarta-latin-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans Fija"; src: url("../fonts/jakarta-latin-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+html.letras-fijas {
+  --font-display: "Plus Jakarta Sans Fija", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter Fija", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
 
 :root {
   /* Marca (extraídos del logotipo) */

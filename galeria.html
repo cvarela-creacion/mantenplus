@@ -28,6 +28,9 @@
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="assets/css/styles.css">
+  <!-- Letras fijas: si este navegador ya mostró que no aplica el grosor de las letras variables (Firefox en Windows 7 y 8),
+       se usan las copias fijas desde el inicio. Lo detecta y lo recuerda main.js -->
+  <script>try { if (localStorage.getItem('letras-fijas')) document.documentElement.classList.add('letras-fijas'); } catch (e) {}</script>
   <script src="assets/js/main.js" defer></script>
 </head>
 

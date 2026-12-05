@@ -6,6 +6,29 @@
   // Formulario de agenda en línea (botones «Agendar»). ?fuente=sitio-web: en MantenPLUS Core llega como «Web · Sitio web»
   const AGENDA = 'https://mantenplus.onrender.com/agendar/mantenplus?fuente=sitio-web';
 
+  // Letras fijas (5 dic 2026): Firefox en Windows 7 y 8 no aplica el grosor de las letras variables y dibuja todo con
+  // el grosor normal (los títulos se ven delgados). Si un texto en grosor 800 mide lo mismo que en 400, se pone
+  // <html class="letras-fijas"> y styles.css usa copias fijas de cada grosor, que solo descargan esos navegadores.
+  // Se recuerda en el navegador para aplicarlo desde el inicio en la próxima visita (script en el <head>).
+  if (document.fonts?.load) {
+    const letra = '40px "Plus Jakarta Sans"';
+    Promise.all([document.fonts.load(`400 ${letra}`), document.fonts.load(`800 ${letra}`)]).then(([normal, gruesa]) => {
+      if (!normal.length || !gruesa.length) return; // la letra no cargó: se ve la del sistema, nada que corregir
+      const ancho = (grosor) => {
+        const s = document.createElement('span');
+        s.textContent = 'Servicio técnico MantenPLUS';
+        s.style.cssText = `position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font:${grosor} ${letra}`;
+        document.body.append(s);
+        const w = s.getBoundingClientRect().width;
+        s.remove();
+        return w;
+      };
+      const fijas = Math.abs(ancho(800) - ancho(400)) < 1;
+      document.documentElement.classList.toggle('letras-fijas', fijas);
+      try { if (fijas) localStorage.setItem('letras-fijas', '1'); else localStorage.removeItem('letras-fijas'); } catch { /* sin almacenamiento */ }
+    }).catch(() => {});
+  }
+
   // Despertar la agenda en línea: con el plan gratuito de Render, MantenPLUS Core se duerme tras 15 minutos sin uso y
   // tarda cerca de un minuto en despertar. Se le avisa apenas alguien abre la web (y al volver a la pestaña tras 10
   // minutos), así ya está despierta al tocar «Agendar». Es una petición mínima a /health, sin cookies ni la página

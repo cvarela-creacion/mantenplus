@@ -31,6 +31,9 @@
   <link rel="preload" as="image" href="assets/img/portada-cocina-1280.webp" imagesrcset="assets/img/portada-cocina-640.webp 640w, assets/img/portada-cocina-1280.webp 1280w" imagesizes="(max-width: 860px) 100vw, min(1200px, 100vw - 4rem)" fetchpriority="high">
 
   <link rel="stylesheet" href="assets/css/styles.css">
+  <!-- Letras fijas: si este navegador ya mostró que no aplica el grosor de las letras variables (Firefox en Windows 7 y 8),
+       se usan las copias fijas desde el inicio. Lo detecta y lo recuerda main.js -->
+  <script>try { if (localStorage.getItem('letras-fijas')) document.documentElement.classList.add('letras-fijas'); } catch (e) {}</script>
   <script src="assets/js/main.js" defer></script>
 
   <script type="application/ld+json">

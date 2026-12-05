@@ -76,6 +76,13 @@ Visita → Hero («Agendar servicio») → Agenda en línea de MantenPLUS Core (
 
   Además revisa que en el monitor del dueño las palabras se vean al entrar y que en el notebook vuelvan al bajar.
 
+- **Letras fijas para Firefox en Windows 7 y 8** (5 dic 2026, pedido del dueño): esos navegadores no aplican el grosor de las letras variables. Dibujan todo con el grosor normal (400) y los títulos y «MANTENPLUS» se ven delgados. Chrome en el mismo computador sí lo aplica. Funciona así:
+  - `main.js` mide un texto en grosor 800 y en 400; si miden lo mismo, pone `<html class="letras-fijas">`;
+  - con esa clase, `styles.css` usa copias fijas de cada grosor (familias «Inter Fija» y «Plus Jakarta Sans Fija», generadas con `tools/letras-fijas.py`). Mientras cargan, se sigue viendo la letra variable;
+  - el navegador lo recuerda (`localStorage`), y en la próxima visita un script del `<head>` aplica la clase desde el inicio. Si después el navegador sí aplica el grosor, vuelve a la letra variable y lo olvida.
+
+  Los demás navegadores no descargan las copias ni cambian: se comparó píxel a píxel. La prueba 3d simula ese Firefox en Chromium: en vez de cada letra variable, sirve una copia de un solo grosor.
+
 ## Nota legal sobre marcas
 
 Bosch, Siemens, Miele, Neff, Gaggenau y AEG son marcas de terceros. Se muestran **en texto** (no con sus logotipos) y con la fórmula «Especialistas en», que describe experiencia sin dar a entender que MantenPlus es servicio técnico **oficial/autorizado**. Si en algún momento obtienen una certificación oficial, se puede cambiar el texto y usar los logos con permiso.

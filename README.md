@@ -16,12 +16,14 @@ assets/js/main.js          Menú móvil, WhatsApp, slider, pestañas, carrusel, 
                            comprobador de cobertura, formulario de contacto, enlace a la agenda y medición
 assets/img/logo-mark.svg   Isotipo redibujado en vector
 assets/img/                Fotos en WebP: portada, instalación, equipo, resultados/, galeria/, proceso/, herramientas/
-assets/fonts/              Inter y Plus Jakarta Sans autoalojadas (licencia SIL OFL)
+assets/fonts/              Inter y Plus Jakarta Sans autoalojadas (licencia SIL OFL), más copias fijas por grosor
+                           (*-NNN.woff2) para Firefox en Windows 7 y 8
 assets/brand/              Logotipo original y fotos de referencia del uniforme
 robots.txt, sitemap.xml    Indexación en Google para https://mantenplus.cl
 .nojekyll                  GitHub Pages publica los archivos tal cual
 tests/sitio.cjs            Pruebas en Chromium + accesibilidad (npm test)
 tools/partes.py            Cabecera, botones flotantes (llamada y WhatsApp) y diálogo compartidos por las dos páginas
+tools/letras-fijas.py      Genera las copias fijas de las letras (pip install fonttools brotli)
 docs/
   01-arquitectura.md            Mapa del sitio, embudo de conversión, decisiones técnicas
   02-guia-visual.md             Paleta, tipografía, botones, movimiento

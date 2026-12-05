@@ -33,6 +33,7 @@ Proporción recomendada: **70 % blanco · 20 % grises claros · 8 % azul cielo �
 - H1: `clamp(2.25rem → 4.125rem)`, peso 800, interlineado 1,04, tracking −3,5 %.
 - Lead: `clamp(1.0625rem → 1.25rem)`, interlineado 1,65, gris 500.
 - **Autoalojadas** en `assets/fonts` (WOFF2 variables, subconjunto latino, licencias SIL OFL incluidas) y precargadas: sin peticiones a Google Fonts. Aporte de la propuesta Codex.
+- **Letras fijas** (5 dic 2026): Firefox en Windows 7 y 8 no aplica el grosor de las letras variables y dibuja todo en 400; los títulos se ven delgados. `main.js` lo detecta y esos navegadores usan copias fijas de cada grosor (`*-NNN.woff2`). Hoy existen Inter 400, 500, 600 y 700, y Plus Jakarta Sans 700 y 800: los que usan las páginas. Si se empieza a usar otro grosor, la prueba «cada grosor usado tiene su copia fija» lo avisa. Se agrega en `GROSORES` de `tools/letras-fijas.py` y en las reglas `@font-face` «… Fija» de `styles.css`.
 
 ## Formas, sombras y movimiento
 

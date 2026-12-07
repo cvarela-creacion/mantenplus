@@ -333,6 +333,8 @@ p { margin: 0; }
 .brands__list { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .brands__list li { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; letter-spacing: .14em; color: var(--gray-400); transition: color .2s; }
 .brands__list li:hover { color: var(--brand-ink); }
+.brands__note { margin-top: var(--space-3); font-size: var(--fs-xs); color: var(--gray-500); text-align: right; }
+.brands__note a { font-weight: 600; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 2px; }
 
 /* 6b. SECCIONES (estructura común) ---------------------------------------- */
 .section { position: relative; padding-block: clamp(4rem, 2.5rem + 5vw, 7.5rem); }
@@ -916,6 +918,7 @@ html:has(dialog[open]) { overflow: hidden; } /* la página no se desplaza detrá
   .hero__cta { margin-top: var(--space-5); }
   .brands { flex-direction: column; align-items: flex-start; margin-top: var(--space-8); }
   .brands__list { justify-content: flex-start; width: 100%; }
+  .brands__note { text-align: left; }
 
 }
 

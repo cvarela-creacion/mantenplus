@@ -185,7 +185,7 @@ const server = http.createServer((req, res) => {
     check('Redes: Facebook azul e Instagram con degradado', await page.evaluate(() => getComputedStyle(document.querySelector('.site-footer .social__link--fb')).backgroundColor === 'rgb(24, 119, 242)' && getComputedStyle(document.querySelector('.site-footer .social__link--ig')).backgroundImage.includes('gradient')));
     check('Contacto: muestra el número y el correo', await page.evaluate(() => { const t = [...document.querySelectorAll('#contacto .channel strong')].map((e) => e.textContent); return t.filter((x) => x === '+56 9 3540 2182').length === 2 && t.includes('contacto@mantenplus.cl'); }));
     // Cobertura
-    for (const [q, cls] of [['nunoa', 'is-ok'], ['Chicureo', 'is-ok'], ['Maipú', 'is-maybe'], ['Narnia', 'is-error']]) {
+    for (const [q, cls] of [['nunoa', 'is-ok'], ['Chicureo', 'is-ok'], ['Maipú', 'is-ok'], ['padre hurtado', 'is-ok'], ['Cerrillos', 'is-maybe'], ['Narnia', 'is-error']]) {
       await page.fill('#checker-comuna', q); await page.click('[data-checker] button');
       check(`Cobertura: «${q}»`, (await page.getAttribute('[data-checker-result]', 'class')).includes(cls));
     }

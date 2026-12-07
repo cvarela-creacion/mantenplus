@@ -64,7 +64,7 @@ document.querySelectorAll('.ba').forEach(el => el.querySelector('.ba__range')
 | Paso | Título | Texto | Imagen |
 |---|---|---|---|
 | 01 | Llegada pulcra | Puntuales, uniformados y con credencial. Te saludamos en la puerta y protegemos la zona de trabajo. | Técnico recibido por el cliente en la puerta |
-| 02 | Diagnóstico transparente | Te mostramos la falla y el presupuesto **antes** de tocar nada. Tú decides. | Técnico mostrando una tablet/pieza al cliente |
+| 02 | Diagnóstico transparente | Te mostramos la falla y el presupuesto **antes** de reparar. Tú decides. | Técnico mostrando una tablet/pieza al cliente |
 | 03 | Ejecución impecable | Repuestos de calidad, herramientas ordenadas sobre un paño. Dejamos todo más limpio que como lo encontramos. | Manos con guantes, herramientas alineadas |
 | 04 | Charla de uso | Te enseñamos a cuidar tu equipo para que dure años. Garantía por escrito. | Técnico explicando el panel al cliente |
 

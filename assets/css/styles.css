@@ -844,6 +844,42 @@ html:has(dialog[open]) { overflow: hidden; } /* la página no se desplaza detrá
 .gallery-page__cta { display: grid; justify-items: center; gap: var(--space-4); margin-top: clamp(3rem, 2rem + 3vw, 4.5rem); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); text-align: center; background: var(--sky-50); border: 1px solid var(--sky-100); border-radius: var(--radius-lg); }
 .gallery-page__cta p { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--ink); }
 
+/* Páginas de SEO local (punto 13, tools/paginas-seo.py) */
+.seo-page { padding-top: clamp(2rem, 1rem + 3vw, 3.5rem); }
+.seo-hero { max-width: 50rem; }
+.seo-hero__icon { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: var(--space-4); color: var(--sky-700); background: var(--sky-50); border-radius: 18px; }
+.seo-hero__icon svg { width: 40px; height: 40px; }
+.seo-hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: var(--space-6); }
+.seo-block { margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+.seo-block__title { margin-bottom: var(--space-5); font-size: 1.5rem; font-weight: 800; }
+.seo-faults { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; margin: 0; padding: 0; list-style: none; }
+.seo-fault { display: flex; gap: .75rem; padding: 1.1rem 1.25rem; background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-md); }
+.seo-fault .icon { flex: none; width: 24px; height: 24px; margin-top: .1rem; }
+.seo-fault strong { display: block; font-family: var(--font-display); color: var(--ink); }
+.seo-fault span { font-size: var(--fs-sm); color: var(--gray-500); }
+.seo-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .875rem; margin: 0; padding: 0; list-style: none; }
+.seo-step { padding: 1.25rem; background: var(--sky-50); border: 1px solid var(--sky-100); border-radius: var(--radius-md); }
+.seo-step__num { font-family: var(--font-display); font-size: .875rem; font-weight: 800; color: var(--sky-700); }
+.seo-step__title { margin-top: .35rem; font-size: 1.0625rem; font-weight: 700; }
+.seo-step p { margin-top: .3rem; font-size: var(--fs-sm); color: var(--gray-500); }
+.seo-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 1rem + 3vw, 4rem); }
+.seo-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.seo-chips li { padding: .45rem .9rem; font-size: var(--fs-sm); font-weight: 600; color: var(--gray-700); background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-pill); }
+.seo-note { margin-top: var(--space-4); font-size: var(--fs-sm); color: var(--gray-500); }
+.seo-disclaimer { margin-top: clamp(2rem, 1.5rem + 1vw, 2.5rem); padding: 1rem 1.25rem; font-size: var(--fs-sm); color: var(--gray-700); background: var(--gray-50, #f8fafc); border-left: 3px solid var(--sky-400); border-radius: var(--radius-sm); }
+.seo-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.seo-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; font-size: var(--fs-sm); font-weight: 600; color: var(--sky-700); background: var(--sky-50); border: 1px solid var(--sky-100); border-radius: var(--radius-pill); }
+.seo-links a:hover { background: var(--sky-100); }
+.seo-note a { color: var(--sky-700); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) {
+  .seo-faults, .seo-cols { grid-template-columns: minmax(0, 1fr); }
+  .seo-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .seo-steps { grid-template-columns: minmax(0, 1fr); }
+  .seo-hero__actions .btn { flex: 1 1 100%; }
+}
+
 /* 6r. EMPRESAS Y EDIFICIOS (B2B) --------------------------------------------- */
 .b2b { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: clamp(2rem, 1rem + 4vw, 5rem); }
 .b2b__mail { margin-top: var(--space-4); font-size: var(--fs-sm); color: var(--gray-500); }

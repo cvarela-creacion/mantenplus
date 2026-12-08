@@ -31,7 +31,11 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 | 14 | `#contacto` | Cierre | WhatsApp directo, llamada al móvil, contacto@mantenplus.cl, redes |
 | — | Botones flotantes | Contacto siempre a mano | «Llámanos» (azul, audífonos) sobre «Escríbenos» (verde original de WhatsApp). En el celular solo se ven los círculos. En computadores, mientras las palabras quedarían sobre la foto de la portada (por ejemplo, en un notebook), también quedan solo los círculos; al bajar, vuelven |
 
-**Fase 2 (SEO local):** páginas `/reparacion-lavadoras`, `/reparacion-refrigeradores`, `/reparacion-encimeras`, `/servicio-tecnico-bosch`, `/servicio-tecnico-miele`… y por comuna (`/servicio-tecnico-las-condes`). Es lo que de verdad posiciona en Google para búsquedas como «técnico lavadora Bosch Vitacura».
+**Fase 2 (SEO local), publicada el 08-12-2026 (punto 13):** 12 páginas generadas con `tools/paginas-seo.py` (textos en `tools/paginas_seo_datos.py`), con la cabecera, el pie y los íconos de `galeria.html`:
+- por equipo: `reparacion-lavadoras.html`, `-refrigeradores`, `-lavavajillas`, `-hornos`, `-encimeras` y `-campanas`. El botón «Agendar» abre la agenda con `servicio=reparacion` y el equipo ya elegidos;
+- por marca: `servicio-tecnico-bosch.html`, `-siemens`, `-miele`, `-neff`, `-gaggenau` y `-aeg`. Título «Servicio técnico para <marca>» y aviso destacado de servicio independiente (no oficial).
+
+Cada una trae fallas o equipos, la visita en 4 pasos, marcas y comunas, preguntas frecuentes, enlaces a las otras 11 y datos estructurados (`Service`, `BreadcrumbList`, `FAQPage`). Para cambiar un texto: editar `tools/paginas_seo_datos.py` y correr `python3 tools/paginas-seo.py` (también agrega las páginas nuevas a `sitemap.xml`). Las páginas por comuna quedan para después: con textos casi iguales, Google las puede tratar como páginas puerta.
 
 ## Embudo de conversión
 

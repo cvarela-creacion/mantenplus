@@ -37,6 +37,8 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 
 Cada una trae fallas o equipos, la visita en 4 pasos, marcas y comunas, preguntas frecuentes, enlaces a las otras 11 y datos estructurados (`Service`, `BreadcrumbList`, `FAQPage`). Para cambiar un texto: editar `tools/paginas_seo_datos.py` y correr `python3 tools/paginas-seo.py` (también agrega las páginas nuevas a `sitemap.xml`). Las páginas por comuna quedan para después: con textos casi iguales, Google las puede tratar como páginas puerta.
 
+**Política de privacidad (punto 8, publicada el 08-12-2026):** `privacidad.html`, generada con `tools/privacidad.py` (el texto está en ese archivo) sobre la cabecera y el pie de `galeria.html`. Se enlaza desde el pie de todas las páginas, junto a «Servicios Integrales Varela». Rige la Ley 19.628; revisarla cuando entre en vigencia la Ley 21.719 (15-10-2027) o cambien los servicios que procesan datos (Render, Neon, Brevo, GitHub Pages, mapas, WhatsApp). Al cambiar el pie de `galeria.html`, volver a correr `tools/paginas-seo.py` y `tools/privacidad.py`.
+
 ## Embudo de conversión
 
 ```

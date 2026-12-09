@@ -78,9 +78,9 @@
       if (!a) return;
       e.preventDefault();
       if (a.protocol === 'tel:') {
-        return sendWhatsApp('Hola MantenPlus, ¿cómo están? Quería hacerles una consulta sobre un equipo.', 'El número móvil definitivo está pendiente, así que todavía no recibimos llamadas. Puedes copiar este mensaje o mandarlo por correo.');
+        return sendWhatsApp('Hola MantenPlus, ¿cómo están? Quería hacerles una consulta.', 'El número móvil definitivo está pendiente, así que todavía no recibimos llamadas. Puedes copiar este mensaje o mandarlo por correo.');
       }
-      sendWhatsApp(new URL(a.href).searchParams.get('text') || 'Hola MantenPlus, ¿cómo están? Quería hacerles una consulta sobre un equipo.');
+      sendWhatsApp(new URL(a.href).searchParams.get('text') || 'Hola MantenPlus, ¿cómo están? Quería hacerles una consulta.');
     });
   }
 

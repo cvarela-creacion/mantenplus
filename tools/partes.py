@@ -4,7 +4,7 @@ Uso: python3 tools/partes.py  (reescribe los bloques marcados en ambas páginas)
 
 WA = 'https://wa.me/56935402182?text='
 TEL = 'tel:+56935402182'  # móvil y WhatsApp Business de MantenPlus
-WHATSAPP = WA + 'Hola%20MantenPlus%2C%20%C2%BFc%C3%B3mo%20est%C3%A1n%3F%20Quer%C3%ADa%20hacerles%20una%20consulta%20sobre%20un%20equipo.'
+WHATSAPP = WA + 'Hola%20MantenPlus%2C%20%C2%BFc%C3%B3mo%20est%C3%A1n%3F%20Quer%C3%ADa%20hacerles%20una%20consulta.'
 # Formulario de agenda en línea. ?fuente=sitio-web: en MantenPLUS Core la solicitud llega como «Web · Sitio web»
 AGENDAR = 'https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web'
 

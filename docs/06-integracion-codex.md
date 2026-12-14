@@ -49,4 +49,4 @@ Si Playwright no encuentra su navegador: `CHROMIUM_PATH=/ruta/a/chromium npm tes
 
 ## Publicación
 
-GitHub Pages publica desde `claude/mantenplus-web-redesign-cgys0a` (verificado en el historial de despliegues; `main` no publica). Para publicar la integración aprobada: fusionar `claude/integracion-aportes-codex` en esa rama y verificar el despliegue en *Actions → pages build and deployment*.
+**Actualización 14-12-2026:** GitHub Pages publica ahora desde `main`; los cambios aprobados se fusionan en `main`. (Antes publicaba desde `claude/mantenplus-web-redesign-cgys0a`.) Para publicar la integración aprobada: fusionar `claude/integracion-aportes-codex` en esa rama y verificar el despliegue en *Actions → pages build and deployment*.

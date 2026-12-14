@@ -6,7 +6,7 @@ Cómo dejar funcionando **https://mantenplus.cl** (la web en GitHub Pages) y **c
 
 | Pieza | Estado |
 |---|---|
-| Web | Publicada gratis en GitHub Pages desde la rama `claude/mantenplus-web-redesign-cgys0a`: https://cvarela-creacion.github.io/mantenplus/ |
+| Web | Publicada gratis en GitHub Pages desde la rama `main` (desde el 14-12-2026; antes, `claude/mantenplus-web-redesign-cgys0a`): https://cvarela-creacion.github.io/mantenplus/ |
 | Dominio `mantenplus.cl` | Registrado en **NIC Chile**, que solo anota qué *servidores de nombre* administran el dominio. No permite crear registros (A, CNAME, MX, TXT) |
 | Correo | Plan anual de **Zoho Mail** pagado; Zoho pide verificar el dominio con un registro TXT para crear el buzón |
 
@@ -95,7 +95,7 @@ Evita que otra cuenta de GitHub pueda usar el dominio.
 ## Paso 6 · Conectar el dominio en el repositorio
 
 1. Repositorio → **Settings** → **Pages** → *Custom domain*: escribir `mantenplus.cl` → **Save**.
-2. GitHub agrega un archivo `CNAME` a la rama publicada (`claude/mantenplus-web-redesign-cgys0a`). Es necesario: **no borrarlo**. Quien siga editando el sitio debe traer ese cambio (`git pull`) antes de trabajar.
+2. GitHub agrega un archivo `CNAME` a la rama publicada (hoy `main`). Es necesario: **no borrarlo**. Quien siga editando el sitio debe traer ese cambio (`git pull`) antes de trabajar.
 3. Esperar a que el chequeo de DNS salga en verde.
 4. Marcar **Enforce HTTPS** cuando se habilite (el certificado puede tardar hasta una hora más).
 

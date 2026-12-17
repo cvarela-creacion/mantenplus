@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Preparando su agenda · MantenPlus</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+  <!--
+    Página de espera de los botones «Agendar» (punto 49, 17-12-2026). Con el plan gratuito de Render, la agenda en
+    línea (MantenPLUS Core) se duerme tras 15 minutos sin uso y tarda cerca de un minuto en despertar; mientras tanto
+    Render muestra su propia pantalla negra. Esta página (en GitHub Pages, nunca se duerme) pide una y otra vez el
+    ícono de la app: mientras duerme no carga y apenas despierta sí, y entonces pasa sola al formulario. Si ya estaba
+    despierta, pasa de inmediato, sin que se alcance a ver. No toca el sistema. Se retira al pasar al plan pagado
+    de Render (punto 50).
+  -->
+  <style>
+    :root { --ink: #151B23; --gray: #536472; --track: #E4F2FC; --blue: #126EAF; --wa: #1B7F3F; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #FFFFFF; color: var(--ink); }
+    body { font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+    .box { width: 100%; max-width: 440px; text-align: center; opacity: 0; transition: opacity .3s; }
+    .box.is-visible { opacity: 1; }
+    .logo { width: 104px; height: auto; display: block; margin: 0 auto 6px; }
+    .word { font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 1.125rem; letter-spacing: .04em; color: #2E3036; margin-bottom: 28px; }
+    .word span { color: #C8202F; }
+    h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 12px; font-weight: 700; }
+    p { font-size: 1rem; line-height: 1.55; color: var(--gray); margin: 0; }
+    .bar { height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; margin: 28px 0 0; }
+    .bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--blue); transition: width .4s ease-out; }
+    .slow { margin-top: 28px; }
+    .slow[hidden] { display: none; }
+    .wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; min-height: 48px; padding: 12px 22px; border-radius: 12px; background: var(--wa); color: #FFFFFF; font-weight: 600; text-decoration: none; }
+    .wa:focus-visible { outline: 3px solid #1478C2; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .box, .bar span { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="box" data-box>
+      <img class="logo" src="assets/img/logo-mark.svg" alt="" width="104" height="58">
+      <div class="word" aria-label="MantenPlus">MANTEN<span>PLUS</span></div>
+      <h1 data-title>Estamos preparando su agenda</h1>
+      <p data-lead>En unos segundos podrá elegir el día y la hora de su visita. Por favor, no cierre esta página.</p>
+      <div class="bar" role="progressbar" aria-label="Preparando la agenda" data-bar-label><span data-bar></span></div>
+      <div class="slow" data-slow hidden>
+        <p data-slow-text>Está tardando un poco más de lo normal. Puede esperar o agendar ahora por WhatsApp.</p>
+        <a class="wa" data-wa href="https://wa.me/56935402182" rel="noopener">Agendar por WhatsApp</a>
+      </div>
+      <noscript><p><a href="https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web">Abrir la agenda</a></p></noscript>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const APP = 'https://app.mantenplus.cl';
+      const WA_NUMBER = '56935402182'; // WhatsApp Business de MantenPlus
+      // Destino: solo el formulario de agenda de la app (nunca otro sitio), con su servicio, equipo y origen.
+      let target = `${APP}/agendar/mantenplus?fuente=sitio-web`;
+      try {
+        const u = new URL(new URLSearchParams(location.search).get('ir') || '', APP);
+        if (u.origin === APP && /^\/agendar\/[a-z0-9-]+\/?$/i.test(u.pathname)) target = u.href;
+      } catch (e) { /* destino inválido: el formulario de MantenPlus */ }
+      const ownSite = new URL(target).pathname.replace(/\/$/, '') === '/agendar/mantenplus';
+
+      // Idioma del navegador: inglés para quien lo tenga en inglés; si no, español.
+      const lang = ((navigator.languages && navigator.languages[0]) || navigator.language || 'es').toLowerCase();
+      const en = lang.startsWith('en');
+      const t = en
+        ? { doc: 'Getting your booking ready · MantenPlus', title: 'Getting your booking ready…', lead: 'In a few seconds you can choose the day and time of your visit. Please don’t close this page.', bar: 'Getting the booking ready', slow: ownSite ? 'This is taking a little longer than usual. You can keep waiting or book now on WhatsApp.' : 'This is taking a little longer than usual. Please keep waiting.', wa: 'Book on WhatsApp', msg: 'Hi MantenPlus, I would like to book a service.' }
+        : { doc: 'Preparando su agenda · MantenPlus', title: 'Estamos preparando su agenda', lead: 'En unos segundos podrá elegir el día y la hora de su visita. Por favor, no cierre esta página.', bar: 'Preparando la agenda', slow: ownSite ? 'Está tardando un poco más de lo normal. Puede esperar o agendar ahora por WhatsApp.' : 'Está tardando un poco más de lo normal. Por favor, espere.', wa: 'Agendar por WhatsApp', msg: 'Hola MantenPlus, quiero agendar un servicio.' };
+      const $ = (sel) => document.querySelector(sel);
+      document.documentElement.lang = en ? 'en' : 'es';
+      document.title = t.doc;
+      $('[data-title]').textContent = t.title;
+      $('[data-lead]').textContent = t.lead;
+      $('[data-bar-label]').setAttribute('aria-label', t.bar);
+      $('[data-slow-text]').textContent = t.slow;
+      const wa = $('[data-wa]');
+      wa.textContent = t.wa;
+      wa.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(t.msg)}`;
+      wa.hidden = !ownSite; // el WhatsApp es el de MantenPlus: solo para su propia agenda
+
+      let done = false;
+      const go = () => {
+        if (done) return;
+        done = true;
+        $('[data-bar]').style.width = '100%';
+        location.replace(target); // «Atrás» vuelve a la web, no a esta página
+      };
+
+      // ¿Despertó? Se pide el ícono de la app (sin cookies): mientras duerme no carga; al despertar, sí.
+      const probe = () => {
+        if (done) return;
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => { if (img.naturalWidth > 0) go(); };
+        img.src = `${APP}/favicon.png?espera=${Date.now()}`;
+      };
+      probe();
+      const timer = setInterval(() => (done ? clearInterval(timer) : probe()), 3000);
+
+      // Si ya estaba despierta, pasa sin que se alcance a ver esta página.
+      const start = Date.now();
+      setTimeout(() => { if (!done) $('[data-box]').classList.add('is-visible'); }, 700);
+      // Barra: avanza rápido al principio y cada vez más lento (sin llegar al final hasta que despierte).
+      const bar = setInterval(() => {
+        if (done) return clearInterval(bar);
+        const s = (Date.now() - start) / 1000;
+        $('[data-bar]').style.width = `${Math.round(92 * (1 - Math.exp(-s / 25)))}%`;
+        if (s >= 90) $('[data-slow]').hidden = false;
+      }, 500);
+    })();
+  </script>
+</body>
+</html>

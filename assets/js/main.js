@@ -42,6 +42,18 @@
   (window.requestIdleCallback || ((fn) => setTimeout(fn, 1500)))(wakeAgenda, { timeout: 2000 });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeAgenda(); });
 
+  // Botones «Agendar» (punto 49, 17-12-2026): pasan por agenda.html, que espera a que la app despierte en vez de la
+  // pantalla negra de Render, y entra sola al formulario (con el mismo servicio, equipo y origen). Si la app ya está
+  // despierta, pasa de inmediato. Los enlaces siguen apuntando a la app: sin JavaScript, o al abrirlos en otra
+  // pestaña, van directo. Se retira al pasar al plan pagado de Render (punto 50).
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="https://app.mantenplus.cl/agendar/"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+    e.preventDefault();
+    const u = new URL(a.href);
+    location.href = `/agenda.html?ir=${encodeURIComponent(u.pathname + u.search)}`;
+  });
+
   // Modo revisión (idea de la propuesta Codex): mientras el número sea provisorio, en vez de abrir un WhatsApp
   // que fallaría, se muestra el mensaje para revisarlo, copiarlo o mandarlo por correo. Con el número real, abre WhatsApp directo.
   const dialog = document.querySelector('[data-message-dialog]');

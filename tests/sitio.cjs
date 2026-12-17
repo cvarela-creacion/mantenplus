@@ -9,6 +9,8 @@ const ROOT = path.resolve(__dirname, '..');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
 
+// Ícono de la app (PNG de 1×1) para simular que la agenda en línea ya despertó
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`); };
 
@@ -214,8 +216,9 @@ const server = http.createServer((req, res) => {
     check(`${width}×${height}: «Agendar servicio» visible al entrar`, r.visible);
     check(`${width}×${height}: los botones flotantes no tapan el botón`, !r.hit);
     await page.route('https://app.mantenplus.cl/agendar/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Agenda</title>' }));
+    await page.route('https://app.mantenplus.cl/favicon.png**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: PNG })); // la app ya está despierta
     await Promise.all([page.waitForURL('https://app.mantenplus.cl/agendar/**'), page.tap('.hero__cta')]);
-    check(`${width}×${height}: tocar «Agendar servicio» abre la agenda en línea`, page.url() === 'https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web', page.url());
+    check(`${width}×${height}: tocar «Agendar servicio» abre la agenda en línea (pasando por la página de espera)`, page.url() === 'https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web', page.url());
     await page.close();
   }
 
@@ -364,6 +367,45 @@ const server = http.createServer((req, res) => {
     check('Galería completa: el filtro muestra solo mantenimiento', (await visibles()) === 'mantenimiento');
     await page.click('[data-gallery-filter="todas"]');
     check('Galería completa: «Todas» vuelve a mostrar todo', (await visibles()) === 'instalacion,reparacion,mantenimiento');
+    await page.close();
+  }
+
+  // 5b. Página de espera de «Agendar» (punto 49): mientras la app duerme (el ícono no carga) muestra el aviso; al
+  // despertar entra sola al formulario con el mismo servicio, equipo y origen. Nunca envía a otro sitio.
+  {
+    let awake = false;
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-CL' });
+    await page.route('https://app.mantenplus.cl/favicon.png**', (route) => (awake ? route.fulfill({ status: 200, contentType: 'image/png', body: PNG }) : route.fulfill({ status: 503, contentType: 'text/html', body: '<p>durmiendo</p>' })));
+    await page.route('https://app.mantenplus.cl/agendar/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Agenda</title>' }));
+    const ir = encodeURIComponent('/agendar/mantenplus?servicio=reparacion&equipo=horno&fuente=sitio-web');
+    await page.goto(`${ORIGIN}/agenda.html?ir=${ir}`);
+    await page.waitForTimeout(1500);
+    const txt = await page.evaluate(() => ({ h: document.querySelector('h1').textContent, visible: getComputedStyle(document.querySelector('[data-box]')).opacity === '1', lang: document.documentElement.lang }));
+    check('Espera: mientras la app duerme muestra «Estamos preparando su agenda»', txt.h === 'Estamos preparando su agenda' && txt.visible && txt.lang === 'es', JSON.stringify(txt));
+    await page.addScriptTag({ content: AXE });
+    const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+    check('Espera: axe sin infracciones WCAG A/AA', v.length === 0, v.join(', '));
+    awake = true;
+    await page.waitForURL('https://app.mantenplus.cl/agendar/**', { timeout: 8000 });
+    check('Espera: al despertar entra sola al formulario con servicio, equipo y origen', page.url() === 'https://app.mantenplus.cl/agendar/mantenplus?servicio=reparacion&equipo=horno&fuente=sitio-web', page.url());
+    await page.close();
+  }
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
+    await page.clock.install();
+    await page.route('https://app.mantenplus.cl/favicon.png**', (route) => route.fulfill({ status: 503, contentType: 'text/html', body: '' }));
+    await page.goto(`${ORIGIN}/agenda.html?ir=${encodeURIComponent('https://otro-sitio.example/agendar/x')}`);
+    await page.clock.runFor(2000);
+    check('Espera: en inglés para un navegador en inglés', (await page.textContent('h1')) === 'Getting your booking ready…' && (await page.evaluate(() => document.documentElement.lang)) === 'en');
+    check('Espera: sin aviso de demora antes de 90 s', await page.isHidden('[data-slow]'));
+    await page.clock.runFor(90000);
+    const slow = await page.evaluate(() => ({ text: document.querySelector('[data-slow-text]').textContent, wa: document.querySelector('[data-wa]').href, shown: !document.querySelector('[data-slow]').hidden }));
+    check('Espera: a los 90 s ofrece WhatsApp', slow.shown && /WhatsApp/.test(slow.text) && slow.wa.startsWith('https://wa.me/56935402182?text='), JSON.stringify(slow));
+    await page.route('https://app.mantenplus.cl/favicon.png**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
+    await page.route('https://app.mantenplus.cl/agendar/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '' }));
+    await page.clock.runFor(4000);
+    await page.waitForURL('https://app.mantenplus.cl/**', { timeout: 8000 });
+    check('Espera: un destino de otro sitio se cambia por la agenda de MantenPlus', page.url() === 'https://app.mantenplus.cl/agendar/mantenplus?fuente=sitio-web', page.url());
     await page.close();
   }
 

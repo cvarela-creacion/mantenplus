@@ -51,6 +51,17 @@ Pruebas automáticas (opcionales): `npm ci && npm test`.
 - Correo: **contacto@mantenplus.cl** (Zoho Mail).
 - Dominio: **https://mantenplus.cl** (archivo `CNAME`; no borrarlo).
 
+## Pendiente: foto de portada en Google (anotado el 26-12-2026)
+
+Crear y subir la foto de portada de la ficha de Google (Perfil de Empresa) con una foto **real** de técnicos que formen parte del equipo de MantenPlus.
+
+- [ ] Tomar la foto: técnicos con el uniforme, trabajando en un electrodoméstico o el equipo reunido, en una cocina o lavandería ordenada. Celular horizontal, luz de día, personas al centro (Google recorta los bordes). Si es en casa de un cliente, con su permiso.
+- [ ] Revisarla: sin textos, teléfonos, promociones ni filtros fuertes, y sin que destaque el logo de otra marca. JPG o PNG, desde 1024 × 576 px y menos de 5 MB.
+- [ ] Subirla en Google: «Fotos y videos» → «Agrega una foto de portada».
+- [ ] Agregar aparte, con «Agregar fotos», otras fotos reales: equipo completo, llegada a una casa, diagnóstico y reparaciones (antes y después por separado).
+
+No usar un collage ni las fotos de la web con rótulo «Imagen referencial».
+
 ## Pendientes antes de publicar
 
 - Redes sociales y reseñas: reemplazar `[LINK_INSTAGRAM]`, `[LINK_FACEBOOK]` y `[LINK_GOOGLE_RESENAS]`.

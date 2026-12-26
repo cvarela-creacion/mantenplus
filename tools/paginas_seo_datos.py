@@ -137,6 +137,34 @@ EQUIPOS = [
         "¿Tu lavavajillas tiene una falla? Agenda la visita en línea.", "lavavajillas",
     ),
     equipo(
+        "reparacion-cocinas.html", "cocina", "a-cocina", "Cocinas",
+        "Reparación de cocinas a domicilio en Santiago", "Cocinas",
+        "Reparación y mantención de cocinas de piso con quemadores, parrillas y horno a domicilio "
+        "en Santiago. Diagnóstico y presupuesto antes de reparar.",
+        "Cocinas de piso con quemadores y parrillas, con o sin horno incluido. Revisamos el "
+        "encendido, los quemadores, las perillas y el horno en tu casa, y te damos el presupuesto "
+        "antes de reparar.",
+        [
+            ("Un quemador no enciende", "Bujía, módulo de encendido o el quemador obstruido."),
+            ("El chispero suena sin parar", "Humedad, suciedad o el interruptor de la perilla."),
+            ("La llama se apaga al soltar la perilla", "Termocupla o sensor de llama."),
+            ("Llama débil o amarilla", "Quemador sucio, obstruido o mal armado."),
+            ("El horno no calienta o cuece disparejo", "Encendido, termostato o quemador del horno."),
+            ("La puerta del horno no cierra bien", "Bisagras o burlete gastados."),
+        ],
+        [
+            ("¿Qué diferencia hay entre una cocina y una encimera?",
+             "La cocina va apoyada en el piso, con los quemadores arriba y muchas veces con horno "
+             "abajo. La encimera va empotrada en la cubierta del mueble. Atendemos las dos."),
+            ("¿Qué hago si siento olor a gas?",
+             "No enciendas nada ni toques interruptores. Cierra la llave de paso, abre las ventanas, "
+             "sal y llama a la emergencia de tu compañía de gas. La visita se agenda después, "
+             "cuando el lugar esté seguro."),
+            CONVIENE, GARANTIA, OFICIAL,
+        ],
+        "¿Tu cocina tiene una falla? Agenda la visita en línea.", "cocina",
+    ),
+    equipo(
         "reparacion-hornos.html", "horno", "a-horno", "Hornos",
         "Reparación de hornos a domicilio en Santiago", "Hornos",
         "Reparación y mantención de hornos eléctricos, multifunción, a vapor y pirolíticos a "

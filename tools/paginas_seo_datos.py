@@ -233,6 +233,33 @@ EQUIPOS = [
         ],
         "¿Tu campana tiene una falla? Agenda la visita en línea.", "campana",
     ),
+    equipo(
+        "reparacion-cafeteras.html", "cafetera", "a-cafetera", "Cafeteras",
+        "Reparación de cafeteras a domicilio en Santiago", "Cafeteras",
+        "Reparación y mantención de cafeteras automáticas y empotradas a domicilio en Santiago. "
+        "Miele, Bosch y otras marcas. Diagnóstico y presupuesto antes de reparar.",
+        "Cafeteras automáticas de libre instalación y empotradas en columna. Revisamos el molinillo, "
+        "la bomba, el grupo de café y el sistema de leche en tu casa, y te damos el presupuesto "
+        "antes de reparar.",
+        [
+            ("No muele o hace ruido al moler", "Molinillo trabado, gastado o con un objeto adentro."),
+            ("No sale café o sale muy poco", "Grupo de café sucio, conductos con sarro o la bomba."),
+            ("Pierde agua", "Sellos gastados, una manguera suelta o el estanque mal puesto."),
+            ("El café sale frío", "Calentador, sensor de temperatura o sarro acumulado."),
+            ("No hace espuma o no sale vapor", "Boquilla o conducto de leche tapados, o la válvula de vapor."),
+            ("Pide descalcificar o muestra un error", "Leemos el aviso y revisamos la pieza que indica, sin adivinar."),
+        ],
+        [
+            ("¿Atienden cafeteras empotradas?",
+             "Sí. Atendemos cafeteras integradas en columna. Las sacamos del mueble con cuidado y las "
+             "dejamos instaladas como estaban."),
+            ("¿Cada cuánto hay que descalcificar la cafetera?",
+             "Depende del uso y de la dureza del agua. Muchas cafeteras avisan cuando toca: no "
+             "conviene dejarlo pasar, porque el sarro tapa los conductos y exige más a la bomba."),
+            CONVIENE, GARANTIA, OFICIAL,
+        ],
+        "¿Tu cafetera tiene una falla? Agenda la visita en línea.", "cafetera",
+    ),
 ]
 
 def _eq(*nombres):

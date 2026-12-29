@@ -16,7 +16,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 SITIO = "https://mantenplus.cl/"
 AGENDA = "https://app.mantenplus.cl/agendar/mantenplus"
 WHATSAPP = "https://wa.me/56935402182?text="
-MARCAS = ["Bosch", "Siemens", "Miele", "Neff", "Gaggenau", "AEG"]
+MARCAS = ["Bosch", "Miele", "Neff"]
 COMUNAS = [
     "Las Condes", "Vitacura", "Lo Barnechea", "La Reina", "Providencia", "Ñuñoa", "Peñalolén",
     "Santiago Centro", "Macul", "La Florida", "San Miguel", "Huechuraba", "Chicureo",
@@ -162,7 +162,7 @@ def contenido(p: dict) -> str:
           <div>
             <h2 class="seo-block__title">Especialistas en estas marcas</h2>
             <ul class="seo-chips" role="list">{marcas}</ul>
-            <p class="seo-note">¿Otra marca? <a href="{wa}">Escríbenos</a> y lo evaluamos.</p>
+            <p class="seo-note">Trabajamos solo con estas marcas.</p>
           </div>
           <div>
             <h2 class="seo-block__title">Comunas donde atendemos</h2>

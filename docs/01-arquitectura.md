@@ -16,7 +16,7 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 |---|---|---|---|
 | 0 | Header fijo | Navegar sin perder la CTA | Logo con eslogan + 7 enlaces + «Agendar» |
 | 1 | **Hero** | Captar y convertir en 5 segundos | Portada limpia: foto real de una cocina luminosa (`portada-cocina`, sin logos de terceros). En computadores, el texto va a la izquierda y la foto a la derecha; en el celular, la foto va arriba y la tarjeta blanca debajo. Franja de servicios, H1 «Servicio técnico de electrodomésticos en Santiago», una línea de texto y **un solo** botón «Agendar servicio», que lleva directo a la agenda en línea |
-| 2 | Franja de marcas | Autoridad inmediata | Bosch, Siemens, Miele, Neff, Gaggenau, AEG (en texto) |
+| 2 | Franja de marcas | Autoridad inmediata | Bosch, Miele, Neff (en texto) |
 | 3 | `#servicios` | «Reparan lo que tengo» | Tarjetas por equipo con **micro-video en bucle** |
 | 4 | `#instalacion` | **Diferencial**: instalación y panelado | Equipos encastrables y panelables de alta gama |
 | 5 | `#resultados` | Prueba visual | **Slider antes/después** con fotos |
@@ -33,7 +33,7 @@ Cada sección responde una objeción y termina invitando a **Agendar servicio** 
 
 **Fase 2 (SEO local), publicada el 08-12-2026 (punto 13):** 12 páginas generadas con `tools/paginas-seo.py` (textos en `tools/paginas_seo_datos.py`), con la cabecera, el pie y los íconos de `galeria.html`:
 - por equipo: `reparacion-lavadoras.html`, `-refrigeradores`, `-lavavajillas`, `-hornos`, `-encimeras` y `-campanas`. El botón «Agendar» abre la agenda con `servicio=reparacion` y el equipo ya elegidos;
-- por marca: `servicio-tecnico-bosch.html`, `-siemens`, `-miele`, `-neff`, `-gaggenau` y `-aeg`. Título «Servicio técnico para <marca>» y aviso destacado de servicio independiente (no oficial).
+- por marca: `servicio-tecnico-bosch.html`, `-miele` y `-neff` (las de Siemens, Gaggenau, AEG y cafeteras se retiraron el 30-12-2026 y llevan a la portada). Título «Servicio técnico para <marca>» y aviso destacado de servicio independiente (no oficial).
 
 Cada una trae fallas o equipos, la visita en 4 pasos, marcas y comunas, preguntas frecuentes, enlaces a las otras 11 y datos estructurados (`Service`, `BreadcrumbList`, `FAQPage`). Para cambiar un texto: editar `tools/paginas_seo_datos.py` y correr `python3 tools/paginas-seo.py` (también agrega las páginas nuevas a `sitemap.xml`). Las páginas por comuna quedan para después: con textos casi iguales, Google las puede tratar como páginas puerta.
 
@@ -91,7 +91,7 @@ Visita → Hero («Agendar servicio») → Agenda en línea de MantenPLUS Core (
 
 ## Nota legal sobre marcas
 
-Bosch, Siemens, Miele, Neff, Gaggenau y AEG son marcas de terceros. Se muestran **en texto** (no con sus logotipos) y con la fórmula «Especialistas en», que describe experiencia sin dar a entender que MantenPlus es servicio técnico **oficial/autorizado**. Si en algún momento obtienen una certificación oficial, se puede cambiar el texto y usar los logos con permiso.
+Bosch, Miele y Neff son marcas de terceros. Se muestran **en texto** (no con sus logotipos) y con la fórmula «Especialistas en», que describe experiencia sin dar a entender que MantenPlus es servicio técnico **oficial/autorizado**. Si en algún momento obtienen una certificación oficial, se puede cambiar el texto y usar los logos con permiso.
 
 ## Datos pendientes de reemplazar
 

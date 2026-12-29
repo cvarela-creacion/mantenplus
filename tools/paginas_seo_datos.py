@@ -69,7 +69,7 @@ EQUIPOS = [
         "reparacion-lavadoras.html", "lavadora", "a-lavadora", "Lavadoras y secadoras",
         "Reparación de lavadoras a domicilio en Santiago", "Lavadoras y secadoras",
         "Reparación y mantención de lavadoras, secadoras y lavasecadoras a domicilio en Santiago. "
-        "Especialistas en Bosch, Siemens, Miele y otras marcas de alta gama. Diagnóstico y "
+        "Especialistas en Bosch, Miele y Neff. Diagnóstico y "
         "presupuesto antes de reparar.",
         "Lavadoras de carga frontal y superior, lavasecadoras y secadoras de condensación o bomba "
         "de calor. Vamos a tu casa, encontramos la falla y te damos el presupuesto antes de reparar.",
@@ -233,33 +233,6 @@ EQUIPOS = [
         ],
         "¿Tu campana tiene una falla? Agenda la visita en línea.", "campana",
     ),
-    equipo(
-        "reparacion-cafeteras.html", "cafetera", "a-cafetera", "Cafeteras",
-        "Reparación de cafeteras a domicilio en Santiago", "Cafeteras",
-        "Reparación y mantención de cafeteras automáticas y empotradas a domicilio en Santiago. "
-        "Miele, Bosch y otras marcas. Diagnóstico y presupuesto antes de reparar.",
-        "Cafeteras automáticas de libre instalación y empotradas en columna. Revisamos el molinillo, "
-        "la bomba, el grupo de café y el sistema de leche en tu casa, y te damos el presupuesto "
-        "antes de reparar.",
-        [
-            ("No muele o hace ruido al moler", "Molinillo trabado, gastado o con un objeto adentro."),
-            ("No sale café o sale muy poco", "Grupo de café sucio, conductos con sarro o la bomba."),
-            ("Pierde agua", "Sellos gastados, una manguera suelta o el estanque mal puesto."),
-            ("El café sale frío", "Calentador, sensor de temperatura o sarro acumulado."),
-            ("No hace espuma o no sale vapor", "Boquilla o conducto de leche tapados, o la válvula de vapor."),
-            ("Pide descalcificar o muestra un error", "Leemos el aviso y revisamos la pieza que indica, sin adivinar."),
-        ],
-        [
-            ("¿Atienden cafeteras empotradas?",
-             "Sí. Atendemos cafeteras integradas en columna. Las sacamos del mueble con cuidado y las "
-             "dejamos instaladas como estaban."),
-            ("¿Cada cuánto hay que descalcificar la cafetera?",
-             "Depende del uso y de la dureza del agua. Muchas cafeteras avisan cuando toca: no "
-             "conviene dejarlo pasar, porque el sarro tapa los conductos y exige más a la bomba."),
-            CONVIENE, GARANTIA, OFICIAL,
-        ],
-        "¿Tu cafetera tiene una falla? Agenda la visita en línea.", "cafetera",
-    ),
 ]
 
 def _eq(*nombres):
@@ -270,7 +243,6 @@ def _eq(*nombres):
         "Hornos": "Multifunción, a vapor y pirolíticos, empotrados.",
         "Encimeras": "Inducción, vitrocerámica y gas.",
         "Campanas": "Murales, de isla e integradas.",
-        "Cafeteras empotradas": "Cafeteras automáticas integradas en columna.",
     }
     return [(n, textos[n]) for n in nombres]
 
@@ -280,11 +252,7 @@ MARCAS = [
           "Atendemos equipos de libre instalación y encastrables.",
           ("¿Atienden equipos Bosch encastrables?",
            "Sí. Atendemos equipos Bosch encastrables y panelables, y los dejamos instalados como estaban.")),
-    marca("Siemens", _eq("Lavadoras y secadoras", "Lavavajillas", "Refrigeradores", "Hornos", "Encimeras", "Campanas"),
-          "Atendemos equipos de libre instalación y encastrables.",
-          ("¿Atienden equipos Siemens encastrables?",
-           "Sí. Atendemos equipos Siemens encastrables y panelables, y los dejamos instalados como estaban.")),
-    marca("Miele", _eq("Lavadoras y secadoras", "Lavavajillas", "Hornos", "Encimeras", "Campanas", "Cafeteras empotradas"),
+    marca("Miele", _eq("Lavadoras y secadoras", "Lavavajillas", "Hornos", "Encimeras", "Campanas"),
           "Equipos de alta gama que piden un diagnóstico cuidadoso.",
           ("¿Atienden lavadoras y secadoras Miele?",
            "Sí. Atendemos lavadoras, lavasecadoras y secadoras Miele, en reparación y en mantención.")),
@@ -292,14 +260,6 @@ MARCAS = [
           "Especialistas en su línea de cocina empotrada.",
           ("¿Atienden hornos Neff empotrados?",
            "Sí. Atendemos hornos Neff empotrados en columna o bajo cubierta.")),
-    marca("Gaggenau", _eq("Hornos", "Encimeras", "Campanas", "Lavavajillas", "Refrigeradores", "Cafeteras empotradas"),
-          "Cocinas de alta gama, empotradas y paneladas.",
-          ("¿Atienden equipos Gaggenau empotrados?",
-           "Sí. Trabajamos con cuidado en cocinas de alta gama y dejamos los equipos instalados como estaban.")),
-    marca("AEG", _eq("Lavadoras y secadoras", "Lavavajillas", "Hornos", "Encimeras", "Campanas", "Refrigeradores"),
-          "Atendemos equipos de libre instalación y encastrables.",
-          ("¿Atienden secadoras AEG con bomba de calor?",
-           "Sí. Atendemos secadoras de condensación y con bomba de calor.")),
 ]
 
 PAGINAS = EQUIPOS + MARCAS

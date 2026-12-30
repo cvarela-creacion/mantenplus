@@ -162,7 +162,7 @@ def contenido(p: dict) -> str:
           <div>
             <h2 class="seo-block__title">Especialistas en estas marcas</h2>
             <ul class="seo-chips" role="list">{marcas}</ul>
-            <p class="seo-note">Trabajamos solo con estas marcas.</p>
+            <p class="seo-note">¿Otra marca? <a href="{wa}">Escríbenos</a> y lo evaluamos.</p>
           </div>
           <div>
             <h2 class="seo-block__title">Comunas donde atendemos</h2>
